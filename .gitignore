@@ -6,3 +6,5 @@ companion/com.deploy_speed_tester.host.json
 companion/launch-host.sh
 companion/launch-host.cmd
 npm-debug.log*
+marketing/video/*.mp4
+__pycache__/

@@ -7,6 +7,8 @@
 
 .comparison-table table {
   margin: 0;
+  width: 100%;
+  border-collapse: collapse;
   min-width: 0;
   font-size: 11px;
 }
@@ -15,6 +17,7 @@
   padding: 7px 8px;
   max-width: none;
 }
+.comparison-table th { text-align: left; }
 .comparison-table thead {
   background: var(--surface-2);
   color: var(--primary);
@@ -23,6 +26,7 @@
   background: var(--surface-2);
 }
 .comparison-table small {
+  display: block;
   padding: 8px;
   line-height: 1.35;
   background: var(--surface-2);
@@ -91,6 +95,7 @@
 .comparison-workbench-title { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .comparison-workbench-title button { border:0; background:transparent; color:var(--primary); font-size:11px; font-weight:700; cursor:pointer; }
 .comparison-workbench > small { margin-top: 4px; color: var(--muted); }
+.comparison-workbench > div > strong + small { display: block; color: var(--muted); }
 .comparison-series-labels { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 9px; }
 .comparison-series-labels span { padding:7px; border-radius:6px; background:var(--card); border:1px solid var(--border); font-size:11px; }
 .comparison-series-labels b,

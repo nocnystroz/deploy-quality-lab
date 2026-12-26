@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Deploy Quality Lab",
-  "version": "0.1.0.74",
-  "description": "Lokalne testy jakości, wydajności i smoke testy przed i po wdrożeniu.",
-  "icons": { "16": "assets/deploy-quality-lab-icon.png", "32": "assets/deploy-quality-lab-icon.png", "48": "assets/deploy-quality-lab-icon.png", "128": "assets/deploy-quality-lab-icon.png" },
+  "name": "__MSG_appName__",
+  "version": "0.1.0.75",
+  "description": "__MSG_appDescription__",
+  "default_locale": "en",
+  "icons": { "16": "assets/icon-16.png", "32": "assets/icon-32.png", "48": "assets/icon-48.png", "128": "assets/icon-128.png" },
   "permissions": ["sidePanel", "storage", "tabs", "windows", "debugger", "scripting", "downloads", "alarms"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "src/background.ts", "type": "module" },
-  "action": { "default_title": "Deploy Quality Lab" },
+  "action": { "default_title": "__MSG_appName__", "default_icon": { "16": "assets/icon-16.png", "32": "assets/icon-32.png", "48": "assets/icon-48.png" } },
   "side_panel": { "default_path": "src/sidepanel/index.html" }
 }

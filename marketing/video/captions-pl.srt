@@ -1,0 +1,39 @@
+1
+00:00:00,200 --> 00:00:03,400
+Deploy Quality Lab
+Sprawdź, co zmieniło Twoje wdrożenie
+
+2
+00:00:03,750 --> 00:00:09,400
+Zmierz przed wdrożeniem
+Wybierz adresy, runy, ograniczenia i progi
+
+3
+00:00:09,750 --> 00:00:16,200
+Wdróż. Zmierz ponownie. Odczytaj werdykt.
+Przed i po, z uwzględnieniem szumu i Twoich progów
+
+4
+00:00:16,550 --> 00:00:21,600
+Core Web Vitals obok siebie
+LCP, CLS, INP i inne, z dokładną różnicą
+
+5
+00:00:21,950 --> 00:00:28,100
+Wyłap przypadkowy noindex
+Smoke testy: HTTP, treść, błędy i kontrole SEO
+
+6
+00:00:28,450 --> 00:00:33,200
+Zobacz trend. Wyeksportuj dowody.
+Historia, filtry, CSV, XLSX, HTML i PDF
+
+7
+00:00:33,550 --> 00:00:37,200
+Działa lokalnie. Także z harmonogramu.
+Harmonogram działa przy otwartym Chrome · dane zostają w przeglądarce
+
+8
+00:00:37,500 --> 00:00:40,000
+Przed → wdrożenie → po
+Rozszerzenie działające lokalnie · dane demonstracyjne

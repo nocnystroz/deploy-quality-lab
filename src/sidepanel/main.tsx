@@ -42,6 +42,7 @@ import logoOnLight from "../../assets/ion301-logo-light-bg.svg";
 import { copy, type Language } from "./i18n";
 import { SmokePanelV2 } from "./smoke-panel-v2";
 import { Waterfall } from "./waterfall";
+import { counted } from "../shared/plural";
 import "./style.css";
 import "./comparison.css";
 import "./seo.css";
@@ -885,7 +886,7 @@ function App() {
             <option value="pl">PL</option>
             <option value="en">EN</option>
           </select>
-          <img src="/assets/deploy-quality-lab-icon.png" alt="" />
+          <img src="/assets/icon-128.png" alt="" />
           <h1>Deploy Quality Lab</h1>
           <p>{t.disclaimerIntro}</p>
           <p>{t.disclaimerWarning}</p>
@@ -1836,7 +1837,7 @@ function App() {
                         {item.profileName} · {formatSeriesDate(item.createdAt, lang)}
                       </small>
                       <small className="series-context">
-                        {t.urls}: {seriesUrls(item).join(", ") || "—"} · {t.engine}: {item.profileSnapshot.engine === "browser" ? "Chrome / CWV" : "HTTP request (fetch)"} · {item.runs.length} {t.runs.toLocaleLowerCase()} · {item.aggregate.toUpperCase()}
+                        {t.urls}: {seriesUrls(item).join(", ") || "—"} · {t.engine}: {item.profileSnapshot.engine === "browser" ? "Chrome / CWV" : "HTTP request (fetch)"} · {counted(item.runs.length, "run", lang)} · {item.aggregate.toUpperCase()}
                       </small>
                       <details className="series-configuration">
                         <summary>{t.configuration}</summary>
@@ -2128,7 +2129,7 @@ function App() {
                 className="danger"
                 disabled={!series.length}
                 label={t.clear}
-                question={lang === "pl" ? `Trwale usunąć całą historię (${series.length} serii)?` : `Permanently delete all history (${series.length} series)?`}
+                question={lang === "pl" ? `Trwale usunąć całą historię (${counted(series.length, "series", "pl")})?` : `Permanently delete all history (${series.length} series)?`}
                 onConfirm={async () => {
                   await db.series.clear();
                   setComparisonIds([]);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { counted } from "../shared/plural";
 import { db } from "../shared/db";
 import { newSmokeSuite, smokeErrors, validateSmokeSuite } from "../shared/smoke";
 import { ConfirmButton, FieldError, formatDuration, JobProgress, removeWithUndo, toast, useDbChanged } from "./feedback";
@@ -1011,7 +1012,7 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
           <strong>
             {run.status === "passed" ? "✓" : "×"} {run.suiteName}
           </strong>
-          <small>{new Date(run.createdAt).toLocaleString(lang)} · {run.results.filter(result => result.status === "passed").length}/{run.suiteSnapshot.cases.length} {lang === "pl" ? "udanych przypadków" : "passed cases"} · {lang === "en" ? run.status : run.status === "passed" ? "zaliczony" : run.status === "failed" ? "błąd" : "zatrzymany"}{run.trigger === "schedule" ? (lang === "pl" ? " · z harmonogramu" : " · scheduled") : ""}</small>
+          <small>{new Date(run.createdAt).toLocaleString(lang)} · {lang === "pl" ? "Udane przypadki" : "Passed cases"}: {run.results.filter(result => result.status === "passed").length}/{run.suiteSnapshot.cases.length} · {lang === "en" ? run.status : run.status === "passed" ? "zaliczony" : run.status === "failed" ? "błąd" : "zatrzymany"}{run.trigger === "schedule" ? (lang === "pl" ? " · z harmonogramu" : " · scheduled") : ""}</small>
           {previous && (
             <div className="smoke-diff">
               <small>{lang === "pl" ? "Względem przebiegu z" : "Compared with the run of"} {new Date(previous.createdAt).toLocaleString(lang)}</small>
@@ -1032,8 +1033,8 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
               {result.interactions?.map((interaction) => (
                 <p key={interaction.action}>
                   ⚡ {interaction.action}: {interaction.durationMs} ms ·{" "}
-                  {interaction.routeChanged ? "route changed" : "same route"} ·{" "}
-                  {interaction.resources} resources ·{" "}
+                  {interaction.routeChanged ? (lang === "pl" ? "zmiana adresu" : "route changed") : lang === "pl" ? "ten sam adres" : "same route"} ·{" "}
+                  {counted(interaction.resources, "resource", lang)} ·{" "}
                   {Math.round(interaction.transferBytes / 1024)} KB
                 </p>
               ))}

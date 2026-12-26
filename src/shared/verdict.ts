@@ -95,7 +95,7 @@ export function combinedVerdict(series: Series, reference: Series | undefined, s
   if (series.kind === "after" && !baseline) incomplete.push(pl ? "Brak zgodnej serii „przed”." : "No compatible “before” series.");
   if (smokeRun) {
     const failed = smokeRun.results.filter(result => result.status === "failed");
-    if (failed.length) fail.push(`Smoke „${smokeRun.suiteName}”: ${failed.map(result => result.caseName).join(", ")}`);
+    if (failed.length) fail.push(`Smoke ${pl ? "„" : "“"}${smokeRun.suiteName}”: ${failed.map(result => result.caseName).join(", ")}`);
     if (smokeRun.status === "stopped") incomplete.push(pl ? "Smoke zatrzymany przed końcem." : "Smoke run stopped early.");
   } else if (series.smokeExpected) incomplete.push(pl ? "Brak wyniku smoke." : "Smoke result is missing.");
   const status = fail.length ? "fail" : incomplete.length ? "incomplete" : warn.length ? "warn" : "pass";

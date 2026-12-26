@@ -6,7 +6,9 @@ import type {
 } from "../shared/types";
 import { blockedUrlPatterns } from "../shared/network";
 import { smokeUrl } from "../shared/smoke";
-import { createPageMonitor, errorFailures, statusFailures, xRobotsTagBlocks } from "../shared/page-monitor";
+import { createPageMonitor, errorFailures, statusFailures, xRobotsTagDirectives } from "../shared/page-monitor";
+import { indexingFailure, seoFailure } from "../shared/smoke-messages";
+import { counted } from "../shared/plural";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const send = (
@@ -153,6 +155,7 @@ async function actions(
   tabId: number,
   steps: SmokeCase["actions"],
   failures: string[],
+  lang: "pl" | "en",
 ): Promise<Interaction[]> {
   const measurements: Interaction[] = [];
   for (const step of steps) {
@@ -185,7 +188,7 @@ async function actions(
       if (!found) await sleep(100);
     }
     if (!found && !step.optional)
-      failures.push(`Required click not found: ${step.selector}`);
+      failures.push(lang === "pl" ? `Nie znaleziono wymaganego elementu do kliknięcia: ${step.selector}` : `Required click not found: ${step.selector}`);
     if (found) {
       await sleep(500);
       const after = await snapshot(tabId);
@@ -205,7 +208,9 @@ export async function runSmokeCase(
   suite: SmokeSuite,
   item: SmokeCase,
   onTab?: (tabId: number) => void,
+  lang: "pl" | "en" = "en",
 ): Promise<SmokeCheckResult> {
+  const pl = lang === "pl";
   const url = smokeUrl(suite, item.path);
   const started = performance.now();
   const failures: string[] = [];
@@ -244,7 +249,7 @@ export async function runSmokeCase(
     const loaded = event(target, "Page.loadEventFired", suite.requestTimeoutMs);
     await chrome.tabs.update(tab.id, { url });
     await loaded;
-    const interactions = await actions(tab.id, item.actions, failures);
+    const interactions = await actions(tab.id, item.actions, failures, lang);
     // Late errors (deferred scripts, lazy requests) need a moment after load.
     await sleep(1_000);
     const found = monitor.snapshot();
@@ -410,6 +415,7 @@ export async function runSmokeCase(
         return {
           text,
           seo,
+          robots,
           textCheckResults,
           alternateLinks,
           sourceLanguage: document.documentElement.lang.trim(),
@@ -441,13 +447,13 @@ export async function runSmokeCase(
       ],
     });
     failures.push(
-      ...statusFailures(found.main, item.expectedStatus, item.expectedLocation, suite.baseUrl),
-      ...errorFailures(found, item),
+      ...statusFailures(found.main, item.expectedStatus, item.expectedLocation, suite.baseUrl, lang),
+      ...errorFailures(found, item, lang),
     );
     if (item.expectedText && !data[0]?.result?.text.includes(item.expectedText))
-      failures.push(`Text not found: ${item.expectedText}`);
+      failures.push(pl ? `Nie znaleziono tekstu: ${item.expectedText}` : `Text not found: ${item.expectedText}`);
     if (item.expectedSelector && !data[0]?.result?.selectorFound)
-      failures.push(`Selector not found: ${item.expectedSelector}`);
+      failures.push(pl ? `Nie znaleziono selektora: ${item.expectedSelector}` : `Selector not found: ${item.expectedSelector}`);
     const page = data[0]?.result;
     if (item.seoChecks?.includes("hreflangReciprocal") && page)
       page.seo.hreflangReciprocal = await hreflangsAreReciprocal(
@@ -457,30 +463,33 @@ export async function runSmokeCase(
       );
     for (const result of page?.textCheckResults ?? []) {
       const label = result.name || result.id;
+      const prefix = pl ? `Test tekstu ${label}` : `Text check ${label}`;
       if (result.error || !result.found)
         failures.push(
-          `Text check ${label}: no value found${result.error ? ` (${result.error})` : ""}.`,
+          `${prefix}: ${pl ? "nie znaleziono wartości" : "no value found"}${result.error ? ` (${result.error})` : ""}.`,
         );
       else if (
         result.minLength !== undefined &&
         result.length < result.minLength
       )
         failures.push(
-          `Text check ${label}: ${result.length} characters, minimum is ${result.minLength}.`,
+          `${prefix}: ${counted(result.length, "character", lang)}, ${pl ? "minimum to" : "minimum is"} ${result.minLength}.`,
         );
       else if (
         result.maxLength !== undefined &&
         result.length > result.maxLength
       )
         failures.push(
-          `Text check ${label}: ${result.length} characters, maximum is ${result.maxLength}.`,
+          `${prefix}: ${counted(result.length, "character", lang)}, ${pl ? "maksimum to" : "maximum is"} ${result.maxLength}.`,
         );
     }
-    const headerBlocks = Boolean(item.seoChecks?.includes("indexable")) && xRobotsTagBlocks(found.main.headers);
-    if (headerBlocks) failures.push("SEO: X-Robots-Tag header forbids indexing or following.");
-    for (const check of item.seoChecks ?? [])
-      if (!data[0]?.result?.seo?.[check] && !(check === "indexable" && headerBlocks))
-        failures.push(`SEO: missing or empty ${check}.`);
+    const headerDirectives = item.seoChecks?.includes("indexable") ? xRobotsTagDirectives(found.main.headers) : [];
+    if (headerDirectives.length) failures.push(indexingFailure(headerDirectives.join(","), "header", lang));
+    for (const check of item.seoChecks ?? []) {
+      if (data[0]?.result?.seo?.[check]) continue;
+      if (check !== "indexable") failures.push(seoFailure(check, lang));
+      else if (!headerDirectives.length) failures.push(indexingFailure(data[0]?.result?.robots ?? "", "meta", lang));
+    }
     const artifacts: Artifact[] = [];
     if (failures.length) {
       artifacts.push({
@@ -530,7 +539,7 @@ export async function runSmokeCase(
       url,
       status: "failed",
       durationMs: performance.now() - started,
-      failures: [String(error)],
+      failures: [pl && String(error).includes("Timeout: ") ? `Przekroczono limit czasu: ${String(error).split("Timeout: ")[1]}` : String(error)],
     };
   } finally {
     chrome.debugger.onEvent.removeListener(listener);

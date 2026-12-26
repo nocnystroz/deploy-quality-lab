@@ -1,0 +1,39 @@
+1
+00:00:00,200 --> 00:00:03,400
+Deploy Quality Lab
+Know what your release changed
+
+2
+00:00:03,750 --> 00:00:09,400
+Measure before you deploy
+Pick URLs, runs, throttling and thresholds
+
+3
+00:00:09,750 --> 00:00:16,200
+Deploy. Measure again. Get a verdict.
+Before and after, judged against noise and your limits
+
+4
+00:00:16,550 --> 00:00:21,600
+Core Web Vitals, side by side
+LCP, CLS, INP and more, with the exact difference
+
+5
+00:00:21,950 --> 00:00:28,100
+Catch a stray noindex
+Smoke tests with HTTP, content, error and SEO checks
+
+6
+00:00:28,450 --> 00:00:33,200
+See the trend. Export the proof.
+History, filters, CSV, XLSX, HTML and PDF
+
+7
+00:00:33,550 --> 00:00:37,200
+Runs locally. Even on a schedule.
+Scheduled checks run while Chrome is open · data stays in your browser
+
+8
+00:00:37,500 --> 00:00:40,000
+Before → deploy → after
+A browser extension that runs locally · demo data shown

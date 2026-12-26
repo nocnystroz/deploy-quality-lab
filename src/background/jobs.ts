@@ -27,7 +27,7 @@ async function execute(step: Step, job: Job, onTab: (tabId: number) => void): Pr
   let tab: number | undefined;
   const report = (tabId: number) => { tab = tabId; onTab(tabId); };
   const work = async (): Promise<StepResult> => {
-    if (step.kind === "smoke") return runSmokeCase(request.suite!, request.suite!.cases[step.caseIndex], report);
+    if (step.kind === "smoke") return runSmokeCase(request.suite!, request.suite!.cases[step.caseIndex], report, request.lang);
     if (request.type !== "series") throw new Error("Invalid step.");
     const run = request.profile.engine === "browser"
       ? await runBrowser(request.profile, step.url, step.index, { trace: step.kind === "diagnostic", onTab: report })

@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Deploy Quality Lab"
+  },
+  "appDescription": {
+    "message": "Check your deploy broke nothing: speed, Core Web Vitals, smoke and SEO tests, before and after. All local in Chrome."
+  }
+}

@@ -116,51 +116,57 @@ const sameUrl = (left: string, right: string, base: string) => {
  * A 3xx expected status tests the first response (and optionally where it points);
  * any other expected status tests the final response.
  */
-export function statusFailures(main: MainDocument, expectedStatus: number, expectedLocation: string | undefined, baseUrl: string): string[] {
+export function statusFailures(main: MainDocument, expectedStatus: number, expectedLocation: string | undefined, baseUrl: string, lang: "pl" | "en" = "en"): string[] {
+  const pl = lang === "pl";
+  const none = pl ? "brak odpowiedzi" : "no response";
   if (expectedStatus < 300 || expectedStatus > 399)
-    return main.status === expectedStatus ? [] : [`Expected HTTP ${expectedStatus}, got ${main.status ?? "no response"}.`];
+    return main.status === expectedStatus ? [] : [pl ? `Oczekiwano HTTP ${expectedStatus}, otrzymano: ${main.status ?? none}.` : `Expected HTTP ${expectedStatus}, got ${main.status ?? none}.`];
   if (main.firstStatus !== expectedStatus)
-    return [`Expected redirect ${expectedStatus}, got ${main.firstStatus ?? "no response"}.`];
+    return [pl ? `Oczekiwano przekierowania ${expectedStatus}, otrzymano: ${main.firstStatus ?? none}.` : `Expected redirect ${expectedStatus}, got ${main.firstStatus ?? none}.`];
   const failures: string[] = [];
   if (expectedLocation && !sameUrl(expectedLocation, main.location ?? "", baseUrl))
-    failures.push(`Expected redirect to ${expectedLocation}, got ${main.location ?? "no target"}.`);
+    failures.push(pl ? `Oczekiwano przekierowania na ${expectedLocation}, otrzymano: ${main.location ?? "brak celu"}.` : `Expected redirect to ${expectedLocation}, got ${main.location ?? "no target"}.`);
   if (main.status === undefined || main.status >= 400)
-    failures.push(`Redirect target returned ${main.status ?? "no response"}.`);
+    failures.push(pl ? `Cel przekierowania zwrócił: ${main.status ?? none}.` : `Redirect target returned ${main.status ?? none}.`);
   return failures;
 }
 
 const valueDirectives = ["unavailable_after", "max-snippet", "max-image-preview", "max-video-preview"];
 
-/** True when X-Robots-Tag forbids indexing or following for every robot or for Googlebot. */
-export function xRobotsTagBlocks(headers: Record<string, string>): boolean {
+/** Directives of X-Robots-Tag that forbid indexing or following for every robot or for Googlebot. */
+export function xRobotsTagDirectives(headers: Record<string, string>): string[] {
   return Object.entries(headers)
     .filter(([name]) => name.toLowerCase() === "x-robots-tag")
     // CDP joins repeated headers with a newline; a user-agent prefix scopes one header line.
     .flatMap(([, value]) => value.toLowerCase().split("\n"))
-    .some(line => {
+    .flatMap(line => {
       const scoped = /^\s*([a-z0-9_-]+)\s*:(.*)$/.exec(line);
       if (scoped && !valueDirectives.includes(scoped[1])) {
-        if (scoped[1] !== "googlebot") return false;
+        if (scoped[1] !== "googlebot") return [];
         line = scoped[2];
       }
-      return line.split(",").some(directive => /^(noindex|nofollow|none)$/.test(directive.trim()));
+      return line.split(",").map(directive => directive.trim()).filter(directive => /^(noindex|nofollow|none)$/.test(directive));
     });
 }
+
+export const xRobotsTagBlocks = (headers: Record<string, string>) => xRobotsTagDirectives(headers).length > 0;
 
 const MAX_LISTED = 10;
 
 export function errorFailures(
   found: { jsErrors: string[]; consoleErrors: string[]; failedRequests: string[] },
   ignore: { ignoreJsErrors?: boolean; ignoreConsoleErrors?: boolean; ignoreFailedRequests?: boolean },
+  lang: "pl" | "en" = "en",
 ): string[] {
+  const pl = lang === "pl";
   const list = (label: string, items: string[], ignored?: boolean) =>
     ignored ? [] : [
       ...items.slice(0, MAX_LISTED).map(item => `${label}: ${item}`),
-      ...(items.length > MAX_LISTED ? [`${label}: +${items.length - MAX_LISTED} more`] : []),
+      ...(items.length > MAX_LISTED ? [`${label}: ${pl ? `i jeszcze ${items.length - MAX_LISTED}` : `+${items.length - MAX_LISTED} more`}`] : []),
     ];
   return [
-    ...list("JS error", found.jsErrors, ignore.ignoreJsErrors),
-    ...list("Console error", found.consoleErrors, ignore.ignoreConsoleErrors),
-    ...list("Failed request", found.failedRequests, ignore.ignoreFailedRequests),
+    ...list(pl ? "Błąd JS" : "JS error", found.jsErrors, ignore.ignoreJsErrors),
+    ...list(pl ? "Błąd konsoli" : "Console error", found.consoleErrors, ignore.ignoreConsoleErrors),
+    ...list(pl ? "Nieudane żądanie" : "Failed request", found.failedRequests, ignore.ignoreFailedRequests),
   ];
 }

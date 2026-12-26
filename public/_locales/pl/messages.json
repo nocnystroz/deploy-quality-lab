@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Deploy Quality Lab"
+  },
+  "appDescription": {
+    "message": "Sprawdź, czy wdrożenie nic nie zepsuło: szybkość, Core Web Vitals, smoke testy i SEO przed i po. Lokalnie w Chrome."
+  }
+}
