@@ -1,0 +1,166 @@
+/** Turns CDP events of one tab into network records, page errors and the main document's redirect chain. */
+export interface NetworkRecord {
+  id: string;
+  url: string;
+  method: string;
+  started: number;
+  type?: string;
+  status?: number;
+  mimeType?: string;
+  finished?: number;
+  bytes?: number;
+  error?: string;
+}
+
+export interface MainDocument {
+  /** Status of the first response; a 3xx when the address redirects. */
+  firstStatus?: number;
+  /** Target of the first redirect. */
+  location?: string;
+  /** Status and headers of the final response. */
+  status?: number;
+  headers: Record<string, string>;
+}
+
+const LIMIT = 50;
+
+export function createPageMonitor(mainFrameId: string | undefined) {
+  const records: NetworkRecord[] = [];
+  const jsErrors = new Set<string>();
+  const consoleErrors = new Set<string>();
+  const failedRequests = new Set<string>();
+  const main: MainDocument = { headers: {} };
+  let mainId: string | undefined;
+  const add = (set: Set<string>, value: string) => {
+    if (set.size < LIMIT) set.add(value.slice(0, 300));
+  };
+  const byId = (id: string): NetworkRecord | undefined => [...records].reverse().find(record => record.id === id);
+  const fromExtension = (url?: string) => Boolean(url?.startsWith("chrome-extension://"));
+
+  function handle(method: string, params: any): void {
+    if (method === "Network.requestWillBeSent") {
+      const redirect = params.redirectResponse;
+      const previous = byId(params.requestId);
+      if (redirect && previous) {
+        Object.assign(previous, { status: redirect.status, finished: params.timestamp });
+        if (params.requestId === mainId && main.firstStatus === undefined) {
+          main.firstStatus = redirect.status;
+          main.location = params.request.url;
+        } else if (params.requestId !== mainId && redirect.status >= 400) add(failedRequests, `${redirect.status} ${previous.url}`);
+      }
+      // Only the first navigation of the main frame; later ones come from scenario actions.
+      if (!mainId && params.type === "Document" && params.requestId === params.loaderId && params.frameId === mainFrameId) mainId = params.requestId;
+      records.push({ id: params.requestId, url: params.request.url, method: params.request.method, started: params.timestamp, type: params.type });
+    } else if (method === "Network.responseReceived") {
+      const record = byId(params.requestId);
+      const { status, mimeType, headers, url } = params.response;
+      if (record) Object.assign(record, { status, mimeType });
+      if (params.requestId === mainId) {
+        main.status = status;
+        main.firstStatus ??= status;
+        main.headers = headers ?? {};
+      } else if (status >= 400) add(failedRequests, `${status} ${url ?? record?.url}`);
+    } else if (method === "Network.loadingFinished") {
+      const record = byId(params.requestId);
+      if (record) Object.assign(record, { finished: params.timestamp, bytes: params.encodedDataLength });
+    } else if (method === "Network.loadingFailed") {
+      const record = byId(params.requestId);
+      if (record) Object.assign(record, { finished: params.timestamp, error: params.errorText });
+      // Aborted requests and intentional blocking are not page defects; 4xx/5xx are already listed.
+      const ignored = params.canceled || params.blockedReason === "inspector" || params.errorText === "net::ERR_BLOCKED_BY_CLIENT";
+      if (!ignored && params.requestId !== mainId && record && !(record.status && record.status >= 400))
+        add(failedRequests, `${params.errorText} ${record.url}`);
+    } else if (method === "Runtime.exceptionThrown") {
+      const details = params.exceptionDetails;
+      if (fromExtension(details.url)) return;
+      const message = details.exception?.description?.split("\n")[0] ?? details.exception?.value ?? details.text;
+      add(jsErrors, `${message}${details.url ? ` (${details.url}:${(details.lineNumber ?? 0) + 1})` : ""}`);
+    } else if (method === "Runtime.consoleAPICalled") {
+      if (params.type !== "error" && params.type !== "assert") return;
+      if (fromExtension(params.stackTrace?.callFrames?.[0]?.url)) return;
+      add(consoleErrors, (params.args ?? []).map((arg: any) => String(arg.value ?? arg.description ?? arg.type)).join(" ") || params.type);
+    } else if (method === "Log.entryAdded") {
+      const { entry } = params;
+      // Network entries repeat what failedRequests already holds.
+      if (entry.level === "error" && entry.source !== "network" && !fromExtension(entry.url)) add(consoleErrors, entry.text);
+    }
+  }
+
+  return {
+    handle,
+    records,
+    /** Copy of the findings so far, taken before the checks issue requests of their own. */
+    snapshot: () => ({
+      jsErrors: [...jsErrors],
+      consoleErrors: [...consoleErrors],
+      failedRequests: [...failedRequests],
+      main: { ...main },
+    }),
+  };
+}
+
+const sameUrl = (left: string, right: string, base: string) => {
+  try {
+    const normalize = (value: string) => {
+      const url = new URL(value, base);
+      url.hash = "";
+      return url.href;
+    };
+    return normalize(left) === normalize(right);
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * A 3xx expected status tests the first response (and optionally where it points);
+ * any other expected status tests the final response.
+ */
+export function statusFailures(main: MainDocument, expectedStatus: number, expectedLocation: string | undefined, baseUrl: string): string[] {
+  if (expectedStatus < 300 || expectedStatus > 399)
+    return main.status === expectedStatus ? [] : [`Expected HTTP ${expectedStatus}, got ${main.status ?? "no response"}.`];
+  if (main.firstStatus !== expectedStatus)
+    return [`Expected redirect ${expectedStatus}, got ${main.firstStatus ?? "no response"}.`];
+  const failures: string[] = [];
+  if (expectedLocation && !sameUrl(expectedLocation, main.location ?? "", baseUrl))
+    failures.push(`Expected redirect to ${expectedLocation}, got ${main.location ?? "no target"}.`);
+  if (main.status === undefined || main.status >= 400)
+    failures.push(`Redirect target returned ${main.status ?? "no response"}.`);
+  return failures;
+}
+
+const valueDirectives = ["unavailable_after", "max-snippet", "max-image-preview", "max-video-preview"];
+
+/** True when X-Robots-Tag forbids indexing or following for every robot or for Googlebot. */
+export function xRobotsTagBlocks(headers: Record<string, string>): boolean {
+  return Object.entries(headers)
+    .filter(([name]) => name.toLowerCase() === "x-robots-tag")
+    // CDP joins repeated headers with a newline; a user-agent prefix scopes one header line.
+    .flatMap(([, value]) => value.toLowerCase().split("\n"))
+    .some(line => {
+      const scoped = /^\s*([a-z0-9_-]+)\s*:(.*)$/.exec(line);
+      if (scoped && !valueDirectives.includes(scoped[1])) {
+        if (scoped[1] !== "googlebot") return false;
+        line = scoped[2];
+      }
+      return line.split(",").some(directive => /^(noindex|nofollow|none)$/.test(directive.trim()));
+    });
+}
+
+const MAX_LISTED = 10;
+
+export function errorFailures(
+  found: { jsErrors: string[]; consoleErrors: string[]; failedRequests: string[] },
+  ignore: { ignoreJsErrors?: boolean; ignoreConsoleErrors?: boolean; ignoreFailedRequests?: boolean },
+): string[] {
+  const list = (label: string, items: string[], ignored?: boolean) =>
+    ignored ? [] : [
+      ...items.slice(0, MAX_LISTED).map(item => `${label}: ${item}`),
+      ...(items.length > MAX_LISTED ? [`${label}: +${items.length - MAX_LISTED} more`] : []),
+    ];
+  return [
+    ...list("JS error", found.jsErrors, ignore.ignoreJsErrors),
+    ...list("Console error", found.consoleErrors, ignore.ignoreConsoleErrors),
+    ...list("Failed request", found.failedRequests, ignore.ignoreFailedRequests),
+  ];
+}

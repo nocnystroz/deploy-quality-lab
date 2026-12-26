@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { db } from "../shared/db";
-import { newSmokeSuite, validateSmokeSuite } from "../shared/smoke";
+import { newSmokeSuite, smokeErrors, validateSmokeSuite } from "../shared/smoke";
+import { ConfirmButton, FieldError, formatDuration, JobProgress, removeWithUndo, toast, useDbChanged } from "./feedback";
+import { estimateMs } from "../shared/job";
 import { applySeoChecks, seoChecks } from "../shared/seo";
 import type {
   Action,
   SmokeCase,
-  SmokeCheckResult,
   SmokeRun,
   SmokeSuite,
   SeoCheck,
@@ -14,6 +15,9 @@ import type {
 import type { Language } from "./i18n";
 import { Waterfall } from "./waterfall";
 import { SmokeTransfer } from "./smoke-transfer";
+import { diffLines, diffSmokeRuns, previousRun } from "../shared/smoke-diff";
+import { schedulePeriods } from "../shared/schedule";
+import { jobError, startJob, stopJob, useJob } from "./use-job";
 
 const text = {
   pl: {
@@ -36,10 +40,10 @@ const text = {
     actions: "Akcje po ładowaniu",
     optional: "Opcjonalny",
     clear: "Wyczyść historię",
+    errorChecks: "Błędy oblewające scenariusz",
     local: "lokalne testy w przeglądarce",
     removeCase: "Usuń scenariusz",
     removeSuite: "Usuń zapisany zestaw",
-    confirmRemove: "Usunąć",
     suiteHint: "Lokalna nazwa zestawu, np. „Pre-prod — krytyczne ścieżki”.",
     baseHint:
       "Pełny adres bazowy z https://, np. https://test.example.com; ścieżki scenariuszy będą do niego dołączane.",
@@ -49,7 +53,7 @@ const text = {
     pathHint:
       "Ścieżka względem adresu bazowego, np. /koszyk, albo pełny URL, np. https://test.example.com/koszyk.",
     statusHint:
-      "Oczekiwany kod HTTP głównego dokumentu, np. 200 dla strony lub 302 dla przekierowania.",
+      "Oczekiwany kod HTTP, np. 200. Kod 3xx (np. 301) sprawdza pierwszą odpowiedź przekierowania; inne — odpowiedź końcową.",
     visibleHint:
       "Dosłowny tekst widoczny po akcjach, np. „Dziękujemy za zakup”. Puste pole wyłącza sprawdzenie.",
     selectorHint:
@@ -69,6 +73,12 @@ const text = {
     timeoutHint:
       "Maksymalny czas oczekiwania na element do kliknięcia w ms; np. 3000. Wartość 0 wykonuje jedną natychmiastową próbę.",
     removeAction: "Usuń akcję",
+    location: "Cel przekierowania",
+    locationHint: "Oczekiwany adres z nagłówka Location, np. /nowa-strona. Puste pole sprawdza sam kod.",
+    ignoreJsErrors: "Błędy JS",
+    ignoreConsoleErrors: "Błędy konsoli",
+    ignoreFailedRequests: "Nieudane żądania (4xx/5xx)",
+    errorHint: "Zaznaczone: wykrycie takiego błędu oblewa scenariusz.",
   },
   en: {
     suite: "Smoke suite",
@@ -90,10 +100,10 @@ const text = {
     actions: "Actions after load",
     optional: "Optional",
     clear: "Clear history",
+    errorChecks: "Errors that fail the scenario",
     local: "local browser checks",
     removeCase: "Remove scenario",
     removeSuite: "Remove saved suite",
-    confirmRemove: "Remove",
     suiteHint: "Local suite name, e.g. “Pre-prod — critical paths”.",
     baseHint:
       "Complete base address with https://, e.g. https://test.example.com; scenario paths are appended to it.",
@@ -103,7 +113,7 @@ const text = {
     pathHint:
       "A base-relative path, e.g. /cart, or a complete URL, e.g. https://test.example.com/cart.",
     statusHint:
-      "Expected HTTP status for the main document, e.g. 200 for a page or 302 for a redirect.",
+      "Expected HTTP status, e.g. 200. A 3xx code (e.g. 301) tests the first redirect response; others test the final response.",
     visibleHint:
       "Exact text that must be visible after actions, e.g. “Thank you for your order”. Leave empty to disable this check.",
     selectorHint:
@@ -124,6 +134,12 @@ const text = {
     timeoutHint:
       "Maximum wait for a clickable element in ms; e.g. 3000. A value of 0 makes one immediate attempt.",
     removeAction: "Remove action",
+    location: "Redirect target",
+    locationHint: "Expected Location address, e.g. /new-page. Leave empty to test the status only.",
+    ignoreJsErrors: "JS errors",
+    ignoreConsoleErrors: "Console errors",
+    ignoreFailedRequests: "Failed requests (4xx/5xx)",
+    errorHint: "Checked: finding such an error fails the scenario.",
   },
 };
 type Copy = typeof text.pl;
@@ -171,7 +187,9 @@ function Card({
   remove,
   t,
   lang,
+  errors,
 }: {
+  errors?: string[];
   item: SmokeCase;
   update: (next: Partial<SmokeCase>) => void;
   remove: () => void;
@@ -228,6 +246,19 @@ function Card({
             }
           />
         </label>
+        {item.expectedStatus >= 300 && item.expectedStatus < 400 && (
+          <label>
+            {t.location}
+            <input
+              title={t.locationHint}
+              value={item.expectedLocation ?? ""}
+              placeholder="/new-path"
+              onChange={(event) =>
+                update({ expectedLocation: event.target.value || undefined })
+              }
+            />
+          </label>
+        )}
         <label>
           {t.visible}
           <input
@@ -248,6 +279,20 @@ function Card({
             }
           />
         </label>
+      </div>
+      <FieldError message={errors?.join(" ")} />
+      <small className="group-label">{t.errorChecks}</small>
+      <div className="metric-options">
+        {(["ignoreJsErrors", "ignoreConsoleErrors", "ignoreFailedRequests"] as const).map((key) => (
+          <label className="check" key={key} title={t.errorHint}>
+            <input
+              type="checkbox"
+              checked={!item[key]}
+              onChange={(event) => update({ [key]: !event.target.checked })}
+            />
+            {t[key]}
+          </label>
+        ))}
       </div>
       <details>
         <summary>
@@ -569,7 +614,14 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
   const [suite, setSuite] = useState(newSmokeSuite());
   const [suites, setSuites] = useState<SmokeSuite[]>([]);
   const [runs, setRuns] = useState<SmokeRun[]>([]);
-  const [running, setRunning] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [runError, setRunError] = useState("");
+  const job = useJob((message) => {
+    if (message.finished) {
+      void reload();
+    }
+  });
+  const running = Boolean(job);
   const [selectedSeoChecks, setSelectedSeoChecks] = useState<SeoCheck[]>([
     ...seoChecks,
   ]);
@@ -581,9 +633,36 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
       ),
     );
   };
+  useDbChanged(() => reload());
+  const errors = submitted ? smokeErrors(suite, lang) : { byCase: {} as Record<string, string[]> } as ReturnType<typeof smokeErrors>;
   useEffect(() => {
     void reload();
+    // Opening the history acknowledges the "!" left by a failed scheduled run.
+    void chrome.action.getBadgeText({}).then((value) => {
+      if (value === "!") void chrome.action.setBadgeText({ text: "" });
+    });
   }, []);
+  const saveSuite = async (value: SmokeSuite) => {
+    await db.smokeSuites.put(value);
+    await chrome.runtime.sendMessage({ type: "sync-schedules" });
+    await reload();
+  };
+  const setSchedule = async (periodMinutes: number) => {
+    const next = {
+      ...suite,
+      schedule: periodMinutes ? { periodMinutes } : undefined,
+      updatedAt: new Date().toISOString(),
+    };
+    if (periodMinutes && validateSmokeSuite(next).length) {
+      setSubmitted(true);
+      setRunError(lang === "pl" ? "Harmonogram niezapisany — popraw oznaczone pola." : "Schedule not saved — fix the marked fields.");
+      return;
+    }
+    setRunError("");
+    setSuite(next);
+    await saveSuite(next);
+    toast(periodMinutes ? (lang === "pl" ? "Harmonogram zapisany." : "Schedule saved.") : (lang === "pl" ? "Harmonogram wyłączony." : "Schedule turned off."));
+  };
   const patch = (value: Partial<SmokeSuite>) =>
     setSuite((current) => ({
       ...current,
@@ -636,46 +715,14 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
       ],
     });
   const run = async () => {
-    const errors = validateSmokeSuite(suite);
-    if (errors.length) return alert(errors.join("\n"));
-    setRunning(true);
-    const results: SmokeCheckResult[] = [];
-    try {
-      for (const item of suite.cases) {
-        const result = (await chrome.runtime.sendMessage({
-          type: "run-smoke-case",
-          suite,
-          case: item,
-        })) as SmokeCheckResult | { error: string };
-        results.push(
-          "error" in result
-            ? {
-                id: crypto.randomUUID(),
-                caseId: item.id,
-                caseName: item.name,
-                url: suite.baseUrl,
-                status: "failed",
-                durationMs: 0,
-                failures: [result.error],
-              }
-            : result,
-        );
-      }
-      await db.smokeRuns.put({
-        id: crypto.randomUUID(),
-        suiteId: suite.id,
-        suiteName: suite.name,
-        suiteSnapshot: structuredClone(suite),
-        status: results.some((result) => result.status === "failed")
-          ? "failed"
-          : "passed",
-        createdAt: new Date().toISOString(),
-        results,
-      });
-      await reload();
-    } finally {
-      setRunning(false);
+    setSubmitted(true);
+    setRunError("");
+    if (validateSmokeSuite(suite).length) {
+      setRunError(lang === "pl" ? "Popraw pola oznaczone powyżej." : "Fix the fields marked above.");
+      return;
     }
+    const response = await startJob({ type: "smoke", suite, trigger: "manual", lang });
+    if (!response.ok) setRunError(jobError(response.error, lang));
   };
   return (
     <section className="content smoke-v2">
@@ -688,17 +735,21 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
         <input
           title={t.suiteHint}
           value={suite.name}
+          aria-invalid={Boolean(errors.name)}
           onChange={(event) => patch({ name: event.target.value })}
         />
       </label>
+      <FieldError message={errors.name} />
       <label>
         {t.base}
         <input
           title={t.baseHint}
           value={suite.baseUrl}
+          aria-invalid={Boolean(errors.base)}
           onChange={(event) => patch({ baseUrl: event.target.value })}
         />
       </label>
+      <FieldError message={errors.base} />
       <label>
         {t.blocked}
         <textarea
@@ -714,15 +765,38 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
       <div className="button-row">
         <button
           onClick={async () => {
-            await db.smokeSuites.put(suite);
-            await reload();
+            await saveSuite(suite);
+            toast(lang === "pl" ? "Suite zapisany." : "Suite saved.");
           }}
         >
           {t.save}
         </button>
         <button onClick={() => setSuite(newSmokeSuite())}>{t.fresh}</button>
       </div>
-      <SmokeTransfer suite={suite} onImport={setSuite} />
+      <SmokeTransfer suite={suite} onImport={setSuite} lang={lang} />
+      <fieldset className="schedule">
+      <legend>{lang === "pl" ? "Harmonogram" : "Schedule"}</legend>
+      <label>
+        {lang === "pl" ? "Uruchamiaj w tle" : "Run in the background"}
+        <select
+          title={lang === "pl" ? "Częstotliwość testów w tle dla zapisanego suite’a." : "How often the saved suite runs in the background."}
+          value={suite.schedule?.periodMinutes ?? 0}
+          onChange={(event) => void setSchedule(Number(event.target.value))}
+        >
+          <option value={0}>{lang === "pl" ? "Wyłączony" : "Off"}</option>
+          {schedulePeriods.map((minutes) => (
+            <option key={minutes} value={minutes}>
+              {lang === "pl" ? "Co" : "Every"} {minutes < 60 ? `${minutes} min` : `${minutes / 60} h`}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="seo-hint">
+        {lang === "pl"
+          ? "Zmiana zapisuje suite. Testy w tle działają tylko przy uruchomionym Chrome i korzystają z zapisanej wersji; po nieudanym przebiegu na ikonie pojawi się „!”."
+          : "Changing this saves the suite. Background runs need Chrome to be running and use the saved version; a failed run leaves “!” on the icon."}
+      </p>
+      </fieldset>
       <h3>{lang === "pl" ? "Import testów SEO" : "Import SEO checks"}</h3>
       <p className="seo-hint">
         {lang === "pl"
@@ -838,6 +912,7 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
             : "Add selected to all scenarios"}
         </button>
       </div>
+      <FieldError message={errors.seo} />
       <h3>{t.checks}</h3>
       <div className="preset-row">
         <small>{t.presets}</small>
@@ -854,18 +929,36 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
           item={item}
           t={t}
           lang={lang}
+          errors={errors.byCase[item.id]}
           update={(value) => patchCase(item.id, value)}
-          remove={() =>
-            patch({
-              cases: suite.cases.filter(
-                (candidate) => candidate.id !== item.id,
-              ),
-            })
-          }
+          remove={() => {
+            const index = suite.cases.indexOf(item);
+            const suiteId = suite.id;
+            void removeWithUndo(
+              lang,
+              lang === "pl" ? `Usunięto scenariusz „${item.name}”.` : `Scenario “${item.name}” removed.`,
+              async () => patch({ cases: suite.cases.filter((candidate) => candidate.id !== item.id) }),
+              async () =>
+                setSuite((current) =>
+                  current.id === suiteId
+                    ? { ...current, cases: [...current.cases.slice(0, index), item, ...current.cases.slice(index)] }
+                    : current,
+                ),
+            );
+          }}
         />
       ))}
       <button onClick={() => addCase()}>{t.add}</button>
+      <FieldError message={errors.cases} />
       <div className="run-box">
+        {job ? (
+          <JobProgress job={job} lang={lang} />
+        ) : (
+          <p className="run-note">
+            {lang === "pl" ? "Szacowany czas: ok." : "Estimated time: about"} {formatDuration(estimateMs({ type: "smoke", suite, trigger: "manual", lang }))}.{" "}
+            {lang === "pl" ? "Smoke działa w kartach w tle." : "Smoke runs in background tabs."}
+          </p>
+        )}
         <button
           className="primary"
           disabled={running}
@@ -873,6 +966,12 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
         >
           {running ? t.running : t.run}
         </button>
+        {job && (
+          <button className="danger" disabled={job.stopRequested} onClick={() => void stopJob()}>
+            Stop
+          </button>
+        )}
+        <FieldError message={runError} />
       </div>
       <details>
         <summary>
@@ -886,11 +985,17 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
             <button
               title={t.removeSuite}
               aria-label={t.removeSuite}
-              onClick={async () => {
-                if (confirm(t.confirmRemove + " " + item.name + "?")) {
-                  await db.smokeSuites.delete(item.id);
-                  await reload();
-                }
+              onClick={() => {
+                const put = async (action: () => Promise<unknown>) => {
+                  await action();
+                  await chrome.runtime.sendMessage({ type: "sync-schedules" });
+                };
+                void removeWithUndo(
+                  lang,
+                  lang === "pl" ? `Usunięto suite „${item.name}”.` : `Suite “${item.name}” deleted.`,
+                  () => put(() => db.smokeSuites.delete(item.id)),
+                  () => put(() => db.smokeSuites.put(item)),
+                );
               }}
             >
               ×
@@ -899,13 +1004,23 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
         ))}
       </details>
       <h3>{t.history}</h3>
-      {runs.map((run) => (
+      {runs.map((run) => {
+        const previous = previousRun(runs, run);
+        return (
         <article className="result" key={run.id}>
           <strong>
             {run.status === "passed" ? "✓" : "×"} {run.suiteName}
           </strong>
-          <small>{run.createdAt} · {run.results.filter(result => result.status === "passed").length}/{run.suiteSnapshot.cases.length} {lang === "pl" ? "udanych przypadków" : "passed cases"} · {run.status}</small>
-          <button onClick={async () => { if (!confirm(lang === "pl" ? "Usunąć ten przebieg smoke?" : "Delete this smoke run?")) return; await db.smokeRuns.delete(run.id); await reload(); }}>{lang === "pl" ? "Usuń" : "Delete"}</button>
+          <small>{new Date(run.createdAt).toLocaleString(lang)} · {run.results.filter(result => result.status === "passed").length}/{run.suiteSnapshot.cases.length} {lang === "pl" ? "udanych przypadków" : "passed cases"} · {lang === "en" ? run.status : run.status === "passed" ? "zaliczony" : run.status === "failed" ? "błąd" : "zatrzymany"}{run.trigger === "schedule" ? (lang === "pl" ? " · z harmonogramu" : " · scheduled") : ""}</small>
+          {previous && (
+            <div className="smoke-diff">
+              <small>{lang === "pl" ? "Względem przebiegu z" : "Compared with the run of"} {new Date(previous.createdAt).toLocaleString(lang)}</small>
+              {diffLines(diffSmokeRuns(previous, run), lang).map((line) => (
+                <small key={line}>{line}</small>
+              ))}
+            </div>
+          )}
+          <div className="button-row"><button onClick={() => void removeWithUndo(lang, lang === "pl" ? `Usunięto przebieg „${run.suiteName}”.` : `Run “${run.suiteName}” deleted.`, () => db.smokeRuns.delete(run.id), () => db.smokeRuns.put(run))}>{lang === "pl" ? "Usuń" : "Delete"}</button></div>
           {run.results.map((result) => (
             <details key={result.id}>
               <summary>
@@ -934,17 +1049,20 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
             </details>
           ))}
         </article>
-      ))}
-      <button
+        );
+      })}
+      <ConfirmButton
+        lang={lang}
         className="danger"
-        onClick={async () => {
-          if (!confirm(lang === "pl" ? "Usunąć całą historię smoke?" : "Delete all smoke history?")) return;
+        disabled={!runs.length}
+        label={t.clear}
+        question={lang === "pl" ? `Trwale usunąć całą historię smoke (${runs.length})?` : `Permanently delete all smoke history (${runs.length})?`}
+        onConfirm={async () => {
           await db.smokeRuns.clear();
           await reload();
+          toast(lang === "pl" ? "Historia smoke wyczyszczona." : "Smoke history cleared.");
         }}
-      >
-        {t.clear}
-      </button>
+      />
     </section>
   );
 }

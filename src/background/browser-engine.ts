@@ -8,7 +8,16 @@ interface NetworkRecord {
   started?: number;
   finished?: number;
   encodedDataLength?: number;
+  /** Bytes seen so far; used for requests that have not finished. */
+  receivedBytes?: number;
+  redirectURL?: string;
 }
+
+const transferredBytes = (records: Map<string, NetworkRecord>) =>
+  [...records.values()].reduce(
+    (sum, record) => sum + (record.encodedDataLength ?? record.receivedBytes ?? 0),
+    0,
+  );
 
 const send = (target: Debuggee, method: string, params?: object) =>
   chrome.debugger.sendCommand(target, method, params);
@@ -39,7 +48,15 @@ export function vitalsProbeSource(): string {
       catch (error) { vitals[type + 'ObserverError'] = String(error); }
     };
     observe('largest-contentful-paint', entry => { vitals.lcp = Math.max(vitals.lcp || 0, entry.startTime || 0); });
-    observe('layout-shift', entry => { if (!entry.hadRecentInput) vitals.cls += entry.value || 0; });
+    // Core Web Vitals CLS: largest session window (gaps < 1 s, window <= 5 s).
+    let sessionValue = 0, sessionStart = 0, sessionEnd = 0;
+    observe('layout-shift', entry => {
+      if (entry.hadRecentInput) return;
+      if (sessionValue && entry.startTime - sessionEnd < 1000 && entry.startTime - sessionStart < 5000) sessionValue += entry.value || 0;
+      else { sessionValue = entry.value || 0; sessionStart = entry.startTime; }
+      sessionEnd = entry.startTime;
+      vitals.cls = Math.max(vitals.cls, sessionValue);
+    });
     observe('first-input', updateInp);
     observe('event', updateInp, { durationThreshold: 16 });
   })()`;
@@ -100,7 +117,7 @@ function toHar(records: Map<string, NetworkRecord>): string {
           size: record.encodedDataLength ?? 0,
           mimeType: record.response.mimeType ?? "",
         },
-        redirectURL: "",
+        redirectURL: record.redirectURL ?? "",
         headersSize: -1,
         bodySize: record.encodedDataLength ?? -1,
       },
@@ -193,51 +210,60 @@ async function runActions(
   }
 }
 
+/** Reads navigation timing of the loaded page, before interactions can replace the document. */
+async function navigationTiming(tabId: number) {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const [result] = await chrome.scripting.executeScript({
+      target: { tabId },
+      world: "MAIN",
+      func: () => {
+        const navigation = performance.getEntriesByType("navigation")[0] as
+          PerformanceNavigationTiming | undefined;
+        return (
+          navigation && {
+            responseStart: navigation.responseStart,
+            domContentLoadedEventEnd: navigation.domContentLoadedEventEnd,
+            loadEventEnd: navigation.loadEventEnd,
+            duration: navigation.duration,
+          }
+        );
+      },
+    });
+    const nav = result?.result;
+    // loadEventEnd and duration stay 0 until the load handlers have returned.
+    if (nav && nav.loadEventEnd > 0 && nav.duration > 0) return nav;
+    await sleep(100);
+  }
+  throw new Error("Brak danych Navigation Timing dla załadowanej strony.");
+}
+
 async function pageMetrics(
   tabId: number,
-  started: number,
+  nav: Awaited<ReturnType<typeof navigationTiming>>,
+  transferBytes: number,
 ): Promise<{ metrics: Metrics; vitals: unknown }> {
   const [snapshot] = await chrome.scripting.executeScript({
     target: { tabId },
     world: "MAIN",
-    func: () => {
-      const navigation = performance.getEntriesByType("navigation")[0] as
-        PerformanceNavigationTiming | undefined;
-      const paints = performance.getEntriesByType("paint");
-      const fcp = paints.find(
-        (p) => p.name === "first-contentful-paint",
-      )?.startTime;
-      const resources = performance.getEntriesByType(
-        "resource",
-      ) as PerformanceResourceTiming[];
-      return {
-        nav: navigation && {
-          responseStart: navigation.responseStart,
-          domContentLoadedEventEnd: navigation.domContentLoadedEventEnd,
-          loadEventEnd: navigation.loadEventEnd,
-          duration: navigation.duration,
-        },
-        fcp,
-        bytes: resources.reduce(
-          (sum, resource) => sum + (resource.transferSize || 0),
-          0,
-        ),
-        vitals: (window as any).__deploySpeedVitals,
-      };
-    },
+    func: () => ({
+      fcp: performance
+        .getEntriesByType("paint")
+        .find((p) => p.name === "first-contentful-paint")?.startTime,
+      vitals: (window as any).__deploySpeedVitals,
+    }),
   });
   const value = snapshot.result as any;
   return {
     metrics: {
-      totalMs: Math.round(performance.now() - started),
-      ttfbMs: value.nav?.responseStart,
-      domContentLoadedMs: value.nav?.domContentLoadedEventEnd,
-      loadMs: value.nav?.loadEventEnd,
+      totalMs: Math.round(nav.duration),
+      ttfbMs: nav.responseStart,
+      domContentLoadedMs: nav.domContentLoadedEventEnd,
+      loadMs: nav.loadEventEnd,
       fcpMs: value.fcp,
       lcpMs: value.vitals?.lcp,
       cls: value.vitals?.cls,
       inpMs: value.vitals?.inp,
-      transferBytes: value.bytes,
+      transferBytes,
     },
     vitals: value.vitals,
   };
@@ -261,6 +287,8 @@ export async function runBrowser(
   profile: TestProfile,
   url: string,
   index: number,
+  /** Tracing slows the page down, so it is only enabled for unmeasured diagnostic runs. */
+  { trace = false, onTab }: { trace?: boolean; onTab?: (tabId: number) => void } = {},
 ): Promise<TestRun> {
   const startedAt = new Date().toISOString();
   const start = performance.now();
@@ -270,18 +298,48 @@ export async function runBrowser(
   const tab = await chrome.tabs.create({ url: "about:blank", active: true });
   if (tab.id === undefined)
     throw new Error("Nie udało się utworzyć karty testowej.");
+  onTab?.(tab.id);
   const target = { tabId: tab.id };
   const records = new Map<string, NetworkRecord>();
   const debugEvents: { at: string; method: string }[] = [];
+  let mainFrameId: string | undefined;
+  let mainRequestId: string | undefined;
+  let redirects = 0;
   const onEvent = (source: Debuggee, method: string, params: any) => {
     if (source.tabId !== tab.id) return;
     if (profile.debugMode && debugEvents.length < 500)
       debugEvents.push({ at: new Date().toISOString(), method });
-    if (method === "Network.requestWillBeSent")
+    if (method === "Network.requestWillBeSent") {
+      // A redirect reuses the requestId: keep the finished hop under its own key.
+      const previous = records.get(params.requestId);
+      if (previous && params.redirectResponse)
+        records.set(`${params.requestId}:redirect:${++redirects}`, {
+          ...previous,
+          response: params.redirectResponse,
+          finished: params.timestamp,
+          encodedDataLength: params.redirectResponse.encodedDataLength ?? 0,
+          redirectURL: params.request.url,
+        });
       records.set(params.requestId, {
         request: params.request,
         started: params.timestamp,
       });
+      // The first main-frame navigation; its final response carries the page status.
+      if (
+        !mainRequestId &&
+        params.type === "Document" &&
+        params.frameId === mainFrameId &&
+        params.requestId === params.loaderId
+      )
+        mainRequestId = params.requestId;
+    }
+    if (method === "Network.dataReceived") {
+      const r = records.get(params.requestId);
+      if (r)
+        r.receivedBytes =
+          (r.receivedBytes ?? r.response?.encodedDataLength ?? 0) +
+          (params.encodedDataLength ?? 0);
+    }
     if (method === "Network.responseReceived") {
       const r = records.get(params.requestId) ?? {};
       r.response = params.response;
@@ -300,6 +358,10 @@ export async function runBrowser(
     await send(target, "Network.enable");
     await send(target, "Performance.enable");
     await send(target, "Page.enable");
+    const frames = (await send(target, "Page.getFrameTree")) as {
+      frameTree: { frame: { id: string } };
+    };
+    mainFrameId = frames.frameTree.frame.id;
     await send(target, "Emulation.setFocusEmulationEnabled", {
       enabled: true,
     }).catch(() => undefined);
@@ -340,10 +402,11 @@ export async function runBrowser(
         "Emulation.setDeviceMetricsOverride",
         profile.viewport,
       );
-    await send(target, "Tracing.start", {
-      categories: "devtools.timeline,blink.user_timing,loading",
-      transferMode: "ReturnAsStream",
-    });
+    if (trace)
+      await send(target, "Tracing.start", {
+        categories: "devtools.timeline,blink.user_timing,loading",
+        transferMode: "ReturnAsStream",
+      });
     const loaded = cdpEvent(
       target,
       "Page.loadEventFired",
@@ -351,19 +414,17 @@ export async function runBrowser(
     );
     await chrome.tabs.update(tab.id, { url });
     await loaded;
+    const nav = await navigationTiming(tab.id);
     await runActions(target, profile);
     await sleep(1_000);
-    const { metrics, vitals } = await pageMetrics(tab.id, start);
-    const status = [...records.values()].find((r) => r.request?.url === url)
-      ?.response?.status;
-    metrics.status = status;
-    const traceComplete = cdpEvent(
-      target,
-      "Tracing.tracingComplete",
-      profile.requestTimeoutMs ?? 30_000,
+    const { metrics, vitals } = await pageMetrics(
+      tab.id,
+      nav,
+      transferredBytes(records),
     );
-    await send(target, "Tracing.end");
-    const traceInfo = await traceComplete;
+    metrics.status = mainRequestId
+      ? records.get(mainRequestId)?.response?.status
+      : undefined;
     const artifacts: Artifact[] = [
       {
         kind: "har",
@@ -372,13 +433,22 @@ export async function runBrowser(
         content: toHar(records),
       },
     ];
-    if (traceInfo.stream)
-      artifacts.push({
-        kind: "trace",
-        filename: `run-${index}.json`,
-        mimeType: "application/json",
-        content: await readTrace(target, traceInfo.stream),
-      });
+    if (trace) {
+      const traceComplete = cdpEvent(
+        target,
+        "Tracing.tracingComplete",
+        profile.requestTimeoutMs ?? 30_000,
+      );
+      await send(target, "Tracing.end");
+      const traceInfo = await traceComplete;
+      if (traceInfo.stream)
+        artifacts.push({
+          kind: "trace",
+          filename: "diagnostic-trace.json",
+          mimeType: "application/json",
+          content: await readTrace(target, traceInfo.stream),
+        });
+    }
     if (profile.debugMode)
       artifacts.push({
         kind: "debug",

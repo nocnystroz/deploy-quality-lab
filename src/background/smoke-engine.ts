@@ -6,6 +6,7 @@ import type {
 } from "../shared/types";
 import { blockedUrlPatterns } from "../shared/network";
 import { smokeUrl } from "../shared/smoke";
+import { createPageMonitor, errorFailures, statusFailures, xRobotsTagBlocks } from "../shared/page-monitor";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const send = (
@@ -203,50 +204,36 @@ async function actions(
 export async function runSmokeCase(
   suite: SmokeSuite,
   item: SmokeCase,
+  onTab?: (tabId: number) => void,
 ): Promise<SmokeCheckResult> {
   const url = smokeUrl(suite, item.path);
   const started = performance.now();
   const failures: string[] = [];
-  const records: any[] = [];
+  let monitor: ReturnType<typeof createPageMonitor> | undefined;
   const tab = await chrome.tabs.create({ url: "about:blank", active: false });
   if (tab.id === undefined) throw new Error("Could not create test tab.");
+  onTab?.(tab.id);
   const target = { tabId: tab.id };
   const listener = (
     source: chrome.debugger.Debuggee,
     method: string,
     params: any,
   ) => {
-    if (source.tabId !== tab.id) return;
-    if (method === "Network.requestWillBeSent")
-      records.push({
-        id: params.requestId,
-        url: params.request.url,
-        method: params.request.method,
-        started: params.timestamp,
-        type: params.type,
-      });
-    if (method === "Network.responseReceived") {
-      const record = records.find((value) => value.id === params.requestId);
-      if (record)
-        Object.assign(record, {
-          status: params.response.status,
-          mimeType: params.response.mimeType,
-        });
-    }
-    if (method === "Network.loadingFinished") {
-      const record = records.find((value) => value.id === params.requestId);
-      if (record)
-        Object.assign(record, {
-          finished: params.timestamp,
-          bytes: params.encodedDataLength,
-        });
-    }
+    if (source.tabId === tab.id) monitor?.handle(method, params);
   };
   chrome.debugger.onEvent.addListener(listener);
   try {
     await chrome.debugger.attach(target, "1.3");
     await send(target, "Network.enable");
     await send(target, "Page.enable");
+    const frames = (await send(target, "Page.getFrameTree")) as {
+      frameTree: { frame: { id: string } };
+    };
+    monitor = createPageMonitor(frames.frameTree.frame.id);
+    await send(target, "Runtime.enable");
+    await send(target, "Log.enable");
+    // Chrome caches permanent redirects; a deploy check must see the server's current answer.
+    await send(target, "Network.setCacheDisabled", { cacheDisabled: true });
     await send(target, "Tracing.start", {
       categories: "devtools.timeline,loading",
       transferMode: "ReturnAsStream",
@@ -258,6 +245,9 @@ export async function runSmokeCase(
     await chrome.tabs.update(tab.id, { url });
     await loaded;
     const interactions = await actions(tab.id, item.actions, failures);
+    // Late errors (deferred scripts, lazy requests) need a moment after load.
+    await sleep(1_000);
+    const found = monitor.snapshot();
     const data = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: async (
@@ -437,20 +427,23 @@ export async function runSmokeCase(
                 : "unknown",
         };
       },
+      // executeScript rejects undefined arguments.
       args: [
-        item.expectedSelector,
+        item.expectedSelector ?? "",
         item.seoChecks ?? [],
-        suite.seoRules,
+        suite.seoRules ?? {
+          titleMinLength: 10,
+          titleMaxLength: 60,
+          descriptionMinLength: 70,
+          descriptionMaxLength: 160,
+        },
         item.textChecks ?? [],
       ],
     });
-    const main =
-      records.find((record) => record.url === url) ??
-      records.find((record) => record.type === "Document");
-    if (main?.status !== item.expectedStatus)
-      failures.push(
-        `Expected HTTP ${item.expectedStatus}, got ${main?.status ?? "no response"}.`,
-      );
+    failures.push(
+      ...statusFailures(found.main, item.expectedStatus, item.expectedLocation, suite.baseUrl),
+      ...errorFailures(found, item),
+    );
     if (item.expectedText && !data[0]?.result?.text.includes(item.expectedText))
       failures.push(`Text not found: ${item.expectedText}`);
     if (item.expectedSelector && !data[0]?.result?.selectorFound)
@@ -483,8 +476,10 @@ export async function runSmokeCase(
           `Text check ${label}: ${result.length} characters, maximum is ${result.maxLength}.`,
         );
     }
+    const headerBlocks = Boolean(item.seoChecks?.includes("indexable")) && xRobotsTagBlocks(found.main.headers);
+    if (headerBlocks) failures.push("SEO: X-Robots-Tag header forbids indexing or following.");
     for (const check of item.seoChecks ?? [])
-      if (!data[0]?.result?.seo?.[check])
+      if (!data[0]?.result?.seo?.[check] && !(check === "indexable" && headerBlocks))
         failures.push(`SEO: missing or empty ${check}.`);
     const artifacts: Artifact[] = [];
     if (failures.length) {
@@ -492,7 +487,7 @@ export async function runSmokeCase(
         kind: "har",
         filename: "smoke-network.json",
         mimeType: "application/json",
-        content: JSON.stringify(records, null, 2),
+        content: JSON.stringify(monitor.records, null, 2),
       });
       const output = await trace(target, suite.requestTimeoutMs);
       if (output) artifacts.push(output);
@@ -515,7 +510,13 @@ export async function runSmokeCase(
       url,
       status: failures.length ? "failed" : "passed",
       durationMs: performance.now() - started,
-      actualStatus: main?.status,
+      actualStatus: found.main.status,
+      redirect: found.main.location
+        ? { status: found.main.firstStatus!, location: found.main.location }
+        : undefined,
+      jsErrors: found.jsErrors,
+      consoleErrors: found.consoleErrors,
+      failedRequests: found.failedRequests,
       framework: data[0]?.result?.framework as SmokeCheckResult["framework"],
       interactions: interactions.length ? interactions : undefined,
       failures,

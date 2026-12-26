@@ -92,6 +92,14 @@ export interface Series {
   summary?: Metrics;
   thresholdFailures: string[];
   referenceSeriesId?: string;
+  /** How metrics were measured; missing means 1 (legacy). Different versions are not comparable. */
+  metricsVersion?: number;
+  /** Chrome traces from separate, unmeasured diagnostic runs, one per URL. */
+  diagnostics?: { url: string; artifacts: Artifact[]; error?: string }[];
+  /** Smoke run executed as part of this series. */
+  smokeRunId?: string;
+  /** A smoke suite was requested, so a missing run makes the result incomplete. */
+  smokeExpected?: boolean;
 }
 
 export interface SmokeCase {
@@ -99,6 +107,12 @@ export interface SmokeCase {
   name: string;
   path: string;
   expectedStatus: number;
+  /** Redirect target, tested when expectedStatus is 3xx. */
+  expectedLocation?: string;
+  /** Error checks are on unless ignored. Suites saved or exported before the checks existed get them ignored (DB upgrade, JSON import). */
+  ignoreJsErrors?: boolean;
+  ignoreConsoleErrors?: boolean;
+  ignoreFailedRequests?: boolean;
   expectedText?: string;
   expectedSelector?: string;
   seoChecks?: SeoCheck[];
@@ -149,6 +163,8 @@ export interface SmokeSuite {
   requestTimeoutMs: number;
   seoRules?: SeoRules;
   cases: SmokeCase[];
+  /** Periodic background runs of the saved suite; missing means off. */
+  schedule?: { periodMinutes: number };
   createdAt: string;
   updatedAt: string;
 }
@@ -161,6 +177,10 @@ export interface SmokeCheckResult {
   status: "passed" | "failed";
   durationMs: number;
   actualStatus?: number;
+  redirect?: { status: number; location: string };
+  jsErrors?: string[];
+  consoleErrors?: string[];
+  failedRequests?: string[];
   framework?: "nextjs" | "react" | "unknown";
   /** Timing and network delta for SPA interactions such as router navigation. */
   interactions?: {
@@ -180,6 +200,8 @@ export interface SmokeRun {
   suiteName: string;
   suiteSnapshot: SmokeSuite;
   status: "passed" | "failed" | "stopped";
+  /** Missing means a manual run made before triggers were recorded. */
+  trigger?: "manual" | "schedule" | "flow";
   createdAt: string;
   results: SmokeCheckResult[];
 }

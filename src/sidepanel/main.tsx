@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { db } from "../shared/db";
@@ -14,18 +15,30 @@ import {
   seriesCsv,
   type HistoryMetric,
 } from "../shared/export";
-import { medianRun, summarize, thresholdFailures, pageResults, isPartialSeries } from "../shared/statistics";
-import { comparisonTone, qualityRating } from "../shared/metric-quality";
-import { validateProfile } from "../shared/validation";
+import { pageResults, isPartialSeries, sameComparisonContext, seriesMetricsVersion, metricsVersionFor } from "../shared/statistics";
+import { compatibleBaselines } from "../shared/job";
+import { changeLabel, changeVerdict, combinedVerdict, verdictLabel } from "../shared/verdict";
+import { contextDifferences } from "../shared/context-diff";
+import { estimateMs } from "../shared/job";
+import { ConfirmButton, FieldError, formatDuration, JobProgress, notifyDbChanged, removeWithUndo, toast, Toasts, useDbChanged } from "./feedback";
+import { ticketReport } from "../shared/report";
+import { previousRun } from "../shared/smoke-diff";
+import { jobError, startJob, stopJob, useJob } from "./use-job";
+import { comparisonTone, noiseTolerance, qualityRating } from "../shared/metric-quality";
+import { profileErrors } from "../shared/validation";
 import type {
   Action,
   Engine,
   Series,
   SeriesKind,
+  SmokeRun,
+  SmokeSuite,
   TestProfile,
   TestRun,
   Metrics,
 } from "../shared/types";
+import logoOnDark from "../../assets/ion301-logo-dark-bg.svg";
+import logoOnLight from "../../assets/ion301-logo-light-bg.svg";
 import { copy, type Language } from "./i18n";
 import { SmokePanelV2 } from "./smoke-panel-v2";
 import { Waterfall } from "./waterfall";
@@ -73,7 +86,6 @@ function completeProfile(profile: TestProfile): TestProfile {
   };
 }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 function format(ms?: number): string {
   return typeof ms === "number" ? `${Math.round(ms)} ms` : "—";
 }
@@ -104,25 +116,47 @@ function formatHistoryValue(metric: HistoryMetric, value: number): string {
   if (metric === "status") return String(value);
   return format(value);
 }
-function sameComparisonContext(left: Series, right: Series): boolean {
-  const leftProfile = completeProfile(left.profileSnapshot);
-  const rightProfile = completeProfile(right.profileSnapshot);
+function metricsVersionWarning(language: Language): string {
+  return language === "pl"
+    ? "Serie zmierzono różnymi wersjami metryk (Total, transfer i CLS liczone są teraz inaczej), więc nie są porównywalne. Wykonaj nową serię „przed”."
+    : "These series use different metric versions (total, transfer and CLS are now measured differently), so they are not comparable. Run a new “before” series.";
+}
+function ContextWarning({ left, right, language }: { left: Series; right: Series; language: Language }) {
   return (
-    leftProfile.engine === rightProfile.engine &&
-    leftProfile.disableCache === rightProfile.disableCache &&
-    leftProfile.userAgent === rightProfile.userAgent &&
-    JSON.stringify([...leftProfile.urls].sort()) ===
-      JSON.stringify([...rightProfile.urls].sort()) &&
-    JSON.stringify(leftProfile.viewport) === JSON.stringify(rightProfile.viewport) &&
-    JSON.stringify(leftProfile.network) === JSON.stringify(rightProfile.network) &&
-    leftProfile.cpuSlowdown === rightProfile.cpuSlowdown
-    && left.aggregate === right.aggregate
-    && leftProfile.runs === rightProfile.runs
-    && leftProfile.warmupRuns === rightProfile.warmupRuns
-    && leftProfile.runIntervalMs === rightProfile.runIntervalMs
-    && leftProfile.requestTimeoutMs === rightProfile.requestTimeoutMs
-    && JSON.stringify(leftProfile.blockedPatterns) === JSON.stringify(rightProfile.blockedPatterns)
-    && JSON.stringify(leftProfile.actions) === JSON.stringify(rightProfile.actions)
+    <div className="comparison-warning">
+      <p>
+        {seriesMetricsVersion(left) !== seriesMetricsVersion(right)
+          ? metricsVersionWarning(language)
+          : language === "pl" ? "Serie są nieporównywalne. Różnią się (przed vs po):" : "These series are not comparable. Differences (before vs after):"}
+      </p>
+      <ul>
+        {contextDifferences(left, right, language).map((difference) => (
+          <li key={difference}>{difference}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+function VerdictBanner({ series, reference, smokeRun, language, children }: {
+  series: Series;
+  reference?: Series;
+  smokeRun?: SmokeRun;
+  language: Language;
+  children?: React.ReactNode;
+}) {
+  const pl = language === "pl";
+  const verdict = changeVerdict(series, reference, smokeRun);
+  return (
+    <div className={`verdict-result verdict-${verdict.tone}`}>
+      <div className="verdict-headline">
+        <strong>{changeLabel[language][verdict.change]}</strong>
+        <span>
+          {pl ? "Przekroczone progi" : "Thresholds exceeded"}: {verdict.exceeded}
+          {verdict.smokeFailed ? (pl ? " · błąd smoke" : " · smoke failed") : ""}
+        </span>
+      </div>
+      {children}
+    </div>
   );
 }
 type ComparedMetric = keyof Metrics | "postTtfbMs";
@@ -251,9 +285,9 @@ const fieldHints: Record<string, string> = {
   "Blocked URL patterns":
     "One pattern per line, e.g. *://www.googletagmanager.com/* or analytics.example.com. Block only scenario-irrelevant resources; blocking fonts or APIs distorts results.",
   Interakcje:
-    "INP może powstać tylko po kliknięciu, tapnięciu lub interakcji klawiaturą. Dodaj co najmniej jedno kliknięcie; kroki wait i scroll nie tworzą INP. Test Chrome / CWV na chwilę otworzy kartę testową na pierwszym planie, ponieważ Chrome nie raportuje CWV dla dokumentu w tle.",
+    "INP może powstać tylko po kliknięciu, tapnięciu lub interakcji klawiaturą. Dodaj co najmniej jedno kliknięcie; kroki wait i scroll nie tworzą INP. Test Chrome / CWV na chwilę otworzy kartę testową na pierwszym planie, ponieważ Chrome nie raportuje CWV dla dokumentu w tle. Akcje wykonują się w każdej próbie (rozgrzewki + pomiary + 1 run diagnostyczny na URL); nie używaj kroków z trwałym skutkiem (wysyłka formularza, zakup).",
   Interactions:
-    "INP requires a click, tap, or keyboard interaction. Add at least one click; wait and scroll steps do not create INP. Chrome / CWV briefly foregrounds its test tab because Chrome does not report CWV for a background document.",
+    "INP requires a click, tap, or keyboard interaction. Add at least one click; wait and scroll steps do not create INP. Chrome / CWV briefly foregrounds its test tab because Chrome does not report CWV for a background document. Actions run in every attempt (warm-ups + measurements + 1 diagnostic run per URL); do not use steps with a lasting effect (form submission, purchase).",
   "Interwał między runami (ms)":
     "Przerwa w milisekundach po każdym runie; domyślnie 1500. Dozwolone ≥ 0; np. 3000 zmniejsza ryzyko rate-limitów i chwilowego przeciążenia.",
   "Interval between runs (ms)":
@@ -298,13 +332,13 @@ const fieldHints: Record<string, string> = {
     "Limity jakości: wartości czasu są w ms, regresja w %. Puste pole wyłącza dany próg; przekroczenie oznacza serię jako nieudaną.",
   "Thresholds (ms)":
     "Quality limits: time values are ms and regression is %. An empty value disables a threshold; exceeding it fails the series.",
-  Total: "Maksymalny czas całkowity w ms; np. 3000 oznacza alert powyżej 3 s.",
+  Total: "Maksymalny czas całkowity w ms (w Chrome: czas nawigacji do końca zdarzenia load, bez interakcji); np. 3000 oznacza alert powyżej 3 s.",
   TTFB: "Maksymalny czas do pierwszego bajtu w ms; np. 800 oznacza alert powyżej 0,8 s.",
   LCP: "Maksymalny Largest Contentful Paint w ms; np. 2500 odpowiada zalecanemu progowi 2,5 s.",
   "Regresja %":
-    "Maksymalna dopuszczalna zmiana Total względem baseline w procentach; np. 10 oznacza alert przy pogorszeniu większym niż 10%.",
+    "Maksymalna dopuszczalna zmiana Total względem baseline w procentach; np. 10 oznacza alert przy pogorszeniu większym niż 10%, o ile różnica w ms przekracza też szum pomiaru.",
   "Regression %":
-    "Maximum permitted Total regression versus baseline, in percent; e.g. 10 alerts when it becomes more than 10% slower.",
+    "Maximum permitted Total regression versus baseline, in percent; e.g. 10 alerts when it becomes more than 10% slower and the difference in ms also exceeds run-to-run noise.",
   "Liczba przechowywanych serii":
     "Liczba najnowszych serii zachowanych lokalnie; zakres 1–1000. Np. 50 ogranicza rozmiar IndexedDB i artefaktów.",
   "Series to retain":
@@ -363,10 +397,14 @@ function RunSpread({
 function ComparisonTable({
   baseline,
   current,
+  baselineRuns = [],
+  currentRuns = [],
   language,
 }: {
   baseline?: Metrics;
   current?: Metrics;
+  baselineRuns?: TestRun[];
+  currentRuns?: TestRun[];
   language: Language;
 }) {
   const labels =
@@ -376,6 +414,8 @@ function ComparisonTable({
   return (
     <div
       className="comparison-table"
+      tabIndex={0}
+      role="region"
       aria-label={
         language === "pl" ? "Porównanie wyników" : "Result comparison"
       }
@@ -392,7 +432,13 @@ function ComparisonTable({
           {comparedMetrics.map(({ key, label }) => {
             const before = metricValue(baseline, key);
             const after = metricValue(current, key);
-            const tone = comparisonTone(after, before);
+            const samples = (runs: TestRun[]) =>
+              runs.flatMap((run) => {
+                const value = run.error ? undefined : metricValue(run.metrics, key);
+                return typeof value === "number" ? [value] : [];
+              });
+            const tolerance = noiseTolerance(key, samples(baselineRuns), samples(currentRuns), before);
+            const tone = comparisonTone(after, before, tolerance);
             const quality =
               key === "postTtfbMs" ? "" : qualityClass(key, after);
             return (
@@ -400,7 +446,14 @@ function ComparisonTable({
                 <th>{label}</th>
                 <td>{formatMetric(key, before)}</td>
                 <td className={quality}>{formatMetric(key, after)}</td>
-                <td className={tone ? `comparison-${tone}` : ""}>
+                <td
+                  className={tone ? `comparison-${tone}` : ""}
+                  title={
+                    tone === "unchanged"
+                      ? language === "pl" ? "W granicach szumu pomiaru" : "Within measurement noise"
+                      : undefined
+                  }
+                >
                   {formatDifference(key, after, before)}
                 </td>
               </tr>
@@ -410,8 +463,8 @@ function ComparisonTable({
       </table>
       <small>
         {language === "pl"
-          ? "Kolor wartości: zielony — dobry, bursztynowy — wymaga poprawy, czerwony — słaby (progi CWV). Kolor różnicy: zielony — poprawa, czerwony — regresja."
-          : "Value colour: green — good, amber — needs improvement, red — poor (CWV thresholds). Difference colour: green — improvement, red — regression."}
+          ? "Kolor wartości: zielony — dobry, bursztynowy — wymaga poprawy, czerwony — słaby (progi CWV). Kolor różnicy: zielony — poprawa, czerwony — regresja, bez koloru — w granicach rozrzutu runów."
+          : "Value colour: green — good, amber — needs improvement, red — poor (CWV thresholds). Difference colour: green — improvement, red — regression, none — within run-to-run noise."}
       </small>
     </div>
   );
@@ -420,13 +473,17 @@ function ComparisonTable({
 function App() {
   const [lang, setLang] = useState<Language>("pl");
   const t = copy[lang];
+  const changeLang = (value: Language) => {
+    setLang(value);
+    // Scheduled runs have no panel to ask.
+    void chrome.storage.local.set({ language: value });
+  };
   const [profiles, setProfiles] = useState<TestProfile[]>([]);
   const [series, setSeries] = useState<Series[]>([]);
   const [profile, setProfile] = useState<TestProfile>(newProfile());
   const [tab, setTab] = useState<"profile" | "results" | "smoke">("profile");
   const [kind, setKind] = useState<SeriesKind>("before");
   const [label, setLabel] = useState("");
-  const [running, setRunning] = useState(false);
   const [debug, setDebug] = useState(false);
   const [debugLog, setDebugLog] = useState<
     { at: string; level: "info" | "error"; message: string }[]
@@ -442,25 +499,28 @@ function App() {
   const [historySort, setHistorySort] = useState<"newest" | "oldest">("newest");
   const [trendMetric, setTrendMetric] = useState<HistoryMetric>("totalMs");
   const [comparisonIds, setComparisonIds] = useState<string[]>([]);
-  const [progress, setProgress] = useState<
-    { done: number; total: number } | undefined
-  >();
   const [retentionInput, setRetentionInput] = useState("50");
   const [retentionError, setRetentionError] = useState("");
   const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
   const [exportMetrics, setExportMetrics] = useState<HistoryMetric[]>([
     ...historyMetrics,
   ]);
-  const cancelRef = useRef(false);
   const [referenceId, setReferenceId] = useState("");
+  const [suites, setSuites] = useState<SmokeSuite[]>([]);
+  const [smokeRuns, setSmokeRuns] = useState<SmokeRun[]>([]);
+  const [flowSuiteId, setFlowSuiteId] = useState("");
+  const [copiedId, setCopiedId] = useState("");
   const importRef = useRef<HTMLInputElement>(null);
-  const selectedReference = useMemo(
-    () =>
-      series.filter(item => item.profileId === profile.id && item.kind === "before" && sameComparisonContext(item, { profileSnapshot: profile, aggregate: profile.aggregate } as Series) && pageResults(item).every(page => page.successful > 0))
-        .find(item => referenceId ? item.id === referenceId : true),
-    [series, profile, referenceId],
-  );
+  const [submitted, setSubmitted] = useState(false);
+  const [runError, setRunError] = useState("");
+  const [urlError, setUrlError] = useState("");
+  const [pickError, setPickError] = useState("");
+  const [importError, setImportError] = useState("");
+  const [checks, setChecks] = useState<{ selector: string; found: boolean }[]>([]);
+  const baselines = useMemo(() => compatibleBaselines(series, profile), [series, profile]);
   const reload = async () => {
+    setSuites(await db.smokeSuites.list());
+    setSmokeRuns(await db.smokeRuns.list());
     setProfiles(
       (await db.profiles.list()).sort((a, b) =>
         b.updatedAt.localeCompare(a.updatedAt),
@@ -472,11 +532,17 @@ function App() {
       ),
     );
   };
+  useDbChanged(() => reload());
+  useEffect(() => {
+    // Suites can be added in the Smoke tab, so refresh when coming back.
+    void db.smokeSuites.list().then(setSuites);
+  }, [tab]);
   useEffect(() => {
     void reload();
     chrome.storage.local
-      .get({ retention: 50, deployQualityDisclaimerAccepted: false })
+      .get({ retention: 50, deployQualityDisclaimerAccepted: false, language: "pl" })
       .then((value) => {
+        setLang(value.language === "en" ? "en" : "pl");
         const savedRetention = Number(value.retention);
         setRetentionInput(
           Number.isInteger(savedRetention) && savedRetention >= 1 && savedRetention <= 1000
@@ -574,132 +640,57 @@ function App() {
       ...change,
       updatedAt: new Date().toISOString(),
     }));
-  const logDebug = (message: string, level: "info" | "error" = "info") => {
-    if (debug)
+  const job = useJob((message) => {
+    const { log, finished } = message;
+    if (debug && log)
       setDebugLog((current) => [
         ...current.slice(-79),
-        { at: new Date().toLocaleTimeString(lang), level, message },
+        { at: new Date().toLocaleTimeString(lang), ...log },
       ]);
-  };
+    if (finished) {
+      if (finished.error) toast(finished.error, { tone: "error" });
+      if (finished.seriesId) setTab("results");
+      void reload();
+    }
+  });
+  const running = Boolean(job);
+  const errors = submitted ? profileErrors(profile, lang) : {};
   const save = async () => {
     await db.profiles.put(profile);
     await reload();
+    toast(lang === "pl" ? "Profil zapisany." : "Profile saved.");
   };
+  const estimate = useMemo(() => {
+    const measured = series.find((item) => item.profileId === profile.id && item.profileSnapshot.engine === profile.engine)
+      ?.runs.filter((run) => run.metrics && !run.error);
+    const average = measured?.length ? measured.reduce((sum, run) => sum + run.durationMs, 0) / measured.length : undefined;
+    return estimateMs(
+      { type: "series", profile, kind, label: "", lang, suite: kind === "custom" ? undefined : suites.find((item) => item.id === flowSuiteId) },
+      undefined,
+      average,
+    );
+  }, [series, profile, kind, lang, suites, flowSuiteId]);
   const chooseProfile = (item: TestProfile) => {
     setProfile(completeProfile(item));
     setTab("profile");
   };
   const run = async () => {
-    const errors = validateProfile(profile);
-    if (errors.length) {
-      alert(errors.join("\n"));
+    setSubmitted(true);
+    setRunError("");
+    if (Object.keys(profileErrors(profile, lang)).length) {
+      setRunError(lang === "pl" ? "Popraw pola oznaczone powyżej." : "Fix the fields marked above.");
       return;
     }
-    cancelRef.current = false;
-    setRunning(true);
-    const runs: TestRun[] = [];
-    const urls = profile.urls.filter(Boolean);
-    const executionProfile = { ...profile, debugMode: debug };
-    const total = urls.length * (profile.warmupRuns + profile.runs);
-    let done = 0;
-    setProgress({ done, total });
-    logDebug(
-      `Start: ${kind}, ${urls.length} URL, ${profile.runs} runów, silnik ${profile.engine}.`,
-    );
-    try {
-      for (
-        let warmup = 0;
-        warmup < profile.warmupRuns && !cancelRef.current;
-        warmup++
-      )
-        for (const url of urls) {
-          if (cancelRef.current) break;
-          const warmupResult = (await chrome.runtime.sendMessage({
-            type: profile.engine === "browser" ? "run-browser" : "run-fetch",
-            profile: executionProfile,
-            url,
-            index: -warmup - 1,
-          })) as TestRun | { error: string };
-          logDebug(
-            "error" in warmupResult
-              ? `Warm-up ${warmup + 1}: błąd ${warmupResult.error}`
-              : `Warm-up ${warmup + 1}: ${Math.round(warmupResult.durationMs)} ms.`,
-            "error" in warmupResult ? "error" : "info",
-          );
-          setProgress({ done: ++done, total });
-          if (!cancelRef.current) await sleep(profile.runIntervalMs ?? 1500);
-        }
-      for (const url of urls)
-        for (let i = 1; i <= profile.runs && !cancelRef.current; i++) {
-          const message =
-            profile.engine === "browser" ? "run-browser" : "run-fetch";
-          const response = (await chrome.runtime.sendMessage({
-            type: message,
-            profile: executionProfile,
-            url,
-            index: i,
-          })) as TestRun | { error: string };
-          runs.push(
-            "error" in response
-              ? {
-                  id: crypto.randomUUID(),
-                  url,
-                  index: i,
-                  startedAt: new Date().toISOString(),
-                  durationMs: 0,
-                  error: response.error,
-                }
-              : response,
-          );
-          logDebug(
-            "error" in response
-              ? `Run ${i}: błąd ${response.error}`
-              : `Run ${i}: ${Math.round(response.metrics?.totalMs ?? response.durationMs)} ms, TTFB ${Math.round(response.metrics?.ttfbMs ?? 0)} ms.`,
-            "error" in response ? "error" : "info",
-          );
-          setProgress({ done: ++done, total });
-          if (!cancelRef.current) await sleep(profile.runIntervalMs ?? 1500);
-        }
-      const summary = summarize(runs, profile.aggregate);
-      const reference = kind === "after" ? selectedReference : undefined;
-      const kept = medianRun(runs);
-      for (const run of runs) if (run.id !== kept?.id) delete run.artifacts;
-      if (!runs.length) return;
-      const item: Series = {
-        id: crypto.randomUUID(),
-        profileId: profile.id,
-        profileName: profile.name,
-        profileSnapshot: structuredClone(executionProfile),
-        kind,
-        label:
-          label ||
-          (kind === "before" ? t.before : kind === "after" ? t.after : "Test"),
-        createdAt: new Date().toISOString(),
-        runs,
-        aggregate: profile.aggregate,
-        summary,
-        thresholdFailures: [
-          ...pageResults({ runs, profileSnapshot: executionProfile, aggregate: profile.aggregate } as Series).flatMap(page => thresholdFailures(page.summary, profile.thresholds, reference ? { ...reference, summary: pageResults(reference).find(before => before.url === page.url)?.summary } : undefined).map(failure => `${page.url}: ${failure}`)),
-          ...(runs.filter(run => run.metrics && !run.error).length < urls.length * profile.runs ? [lang === "pl" ? "Seria częściowa: nie wszystkie próby zakończyły się pomiarem." : "Partial series: some attempts did not produce a measurement."] : []),
-          ...(kind === "after" && !reference ? [lang === "pl" ? "Brak zgodnej referencji przed — regresja nie została oceniona." : "No compatible before reference — regression was not assessed."] : []),
-          ...(cancelRef.current ? [t.partial] : []),
-        ],
-        referenceSeriesId: reference?.id,
-      };
-      await db.series.put(item);
-      await db.profiles.put(profile);
-      logDebug(
-        `Zapisano serię „${item.label}”: ${runs.length} runów${cancelRef.current ? " (częściowa)" : ""}.`,
-      );
-      setTab("results");
-      await reload();
-    } catch (error) {
-      logDebug(`Błąd serii: ${String(error)}`, "error");
-      throw error;
-    } finally {
-      setRunning(false);
-      setProgress(undefined);
-    }
+    const response = await startJob({
+      type: "series",
+      profile: { ...profile, debugMode: debug },
+      kind,
+      label: label || (kind === "before" ? t.before : kind === "after" ? t.after : "Test"),
+      referenceId: referenceId || undefined,
+      suite: kind === "custom" ? undefined : suites.find((item) => item.id === flowSuiteId),
+      lang,
+    });
+    if (!response.ok) setRunError(jobError(response.error, lang));
   };
   const addAction = (action: Action) =>
     patch({ actions: [...profile.actions, action] });
@@ -708,9 +699,10 @@ function App() {
       type: "start-selector-picker",
     })) as { ok: boolean; error?: string };
     if (!response.ok) {
-      alert(response.error);
+      setPickError(lang === "pl" ? (response.error ?? "") : "Could not start picking: no accessible web page tab.");
       return;
     }
+    setPickError("");
     setPickerStatus("active");
   };
   const useCurrentUrl = async () => {
@@ -718,9 +710,10 @@ function App() {
       type: "use-current-url",
     })) as { ok: boolean; url?: string; error?: string };
     if (!response.ok || !response.url) {
-      alert(response.error);
+      setUrlError(lang === "pl" ? (response.error ?? "") : "The current tab has no http:// or https:// address.");
       return;
     }
+    setUrlError("");
     patch({
       urls: profile.urls.includes(response.url)
         ? profile.urls
@@ -734,7 +727,12 @@ function App() {
           action.type === "click",
       )
       .map((action) => action.selector);
-    if (!selectors.length) return;
+    setChecks([]);
+    setPickError("");
+    if (!selectors.length) {
+      setPickError(lang === "pl" ? "Brak selektorów do sprawdzenia — dodaj krok click." : "No selectors to validate — add a click step.");
+      return;
+    }
     const result = (await chrome.runtime.sendMessage({
       type: "validate-actions",
       selectors,
@@ -743,13 +741,8 @@ function App() {
       error?: string;
       checks?: { selector: string; found: boolean }[];
     };
-    alert(
-      result.ok
-        ? (result.checks ?? [])
-            .map((check) => `${check.found ? "✓" : "×"} ${check.selector}`)
-            .join("\n")
-        : result.error,
-    );
+    if (result.ok) setChecks(result.checks ?? []);
+    else setPickError(result.error ?? "Error");
   };
   const importProfile = async (file?: File) => {
     if (!file) return;
@@ -764,8 +757,9 @@ function App() {
         updatedAt: new Date().toISOString(),
       });
       setProfile(imported);
+      setImportError("");
     } catch {
-      alert("Nieprawidłowy plik profilu JSON.");
+      setImportError(lang === "pl" ? "Nieprawidłowy plik profilu JSON." : "Invalid profile JSON file.");
     }
   };
   const duplicateProfile = () => {
@@ -779,10 +773,17 @@ function App() {
     });
   };
   const deleteProfile = async (item: TestProfile) => {
-    if (!confirm(`${t.delete} “${item.name}”?`)) return;
-    await db.profiles.delete(item.id);
-    if (item.id === profile.id) setProfile(newProfile());
-    await reload();
+    const blank = newProfile();
+    if (item.id === profile.id) setProfile(blank);
+    await removeWithUndo(
+      lang,
+      lang === "pl" ? `Usunięto profil „${item.name}”.` : `Profile “${item.name}” deleted.`,
+      () => db.profiles.delete(item.id),
+      async () => {
+        await db.profiles.put(item);
+        setProfile((current) => (current.id === blank.id ? completeProfile(item) : current));
+      },
+    );
   };
   const invalidHistoryRange = Boolean(historyFrom && historyTo && historyFrom > historyTo);
   const visibleSeries = useMemo(
@@ -852,20 +853,11 @@ function App() {
       );
       return;
     }
-    if (
-      retentionRemovalCount > 0 &&
-      !confirm(
-        lang === "pl"
-          ? `Retencja zachowa ${retention} z ${series.length} serii i trwale usunie ${retentionRemovalCount}. Kontynuować?`
-          : `Retention will keep ${retention} of ${series.length} series and permanently delete ${retentionRemovalCount}. Continue?`,
-      )
-    )
-      return;
     try {
       await chrome.storage.local.set({ retention });
       const removed = await db.series.prune(retention);
       setRetentionError("");
-      alert(`${t.retain}: ${removed}`);
+      toast(lang === "pl" ? `Retencja zastosowana. Usunięte serie: ${removed}.` : `Retention applied. Series deleted: ${removed}.`);
       await reload();
     } catch (error) {
       setRetentionError(
@@ -888,7 +880,7 @@ function App() {
           <select
             aria-label="Language"
             value={lang}
-            onChange={(event) => setLang(event.target.value as Language)}
+            onChange={(event) => changeLang(event.target.value as Language)}
           >
             <option value="pl">PL</option>
             <option value="en">EN</option>
@@ -916,8 +908,11 @@ function App() {
     );
   return (
     <main>
-      <header>
-        <div>
+      <header className="app-header">
+        <a className="brand-link" href="https://ion301.com" target="_blank" rel="noopener noreferrer">
+          <img src={logoOnDark} alt="ion301" />
+        </a>
+        <div className="app-title">
           <b>Deploy Quality Lab</b>
           <small>local performance & smoke tests</small>
         </div>
@@ -933,7 +928,7 @@ function App() {
           <select
             aria-label="Language"
             value={lang}
-            onChange={(e) => setLang(e.target.value as Language)}
+            onChange={(e) => changeLang(e.target.value as Language)}
           >
             <option value="pl">PL</option>
             <option value="en">EN</option>
@@ -966,14 +961,17 @@ function App() {
           <SmokePanelV2 lang={lang} />
         ) : tab === "profile" ? (
           <section className="content">
+            <div className="card">
             <label>
               {t.profileName}
               <HelpIcon hint={fieldHints[t.profileName]} />
               <input
                 value={profile.name}
+                aria-invalid={Boolean(errors.name)}
                 onChange={(e) => patch({ name: e.target.value })}
               />
             </label>
+            <FieldError message={errors.name} />
             <label>
               {t.url}
               <HelpIcon hint={fieldHints[t.url]} />
@@ -981,8 +979,10 @@ function App() {
                 value={profile.urls.join("\n")}
                 onChange={(e) => patch({ urls: parseLines(e.target.value) })}
                 placeholder="https://test.example.com"
+                aria-invalid={Boolean(errors.urls)}
               />
             </label>
+            <FieldError message={errors.urls} />
             <div className="url-actions">
               <button
                 onClick={() => void useCurrentUrl()}
@@ -995,6 +995,7 @@ function App() {
                 ⌁ {lang === "pl" ? "Użyj bieżącej strony" : "Use current page"}
               </button>
             </div>
+            <FieldError message={urlError} />
             <div className="grid">
               <label>
                 {t.engine}
@@ -1018,6 +1019,7 @@ function App() {
                   onChange={(e) =>
                     patch({ runs: Math.max(1, Number(e.target.value)) })
                   }
+                  aria-invalid={Boolean(errors.runs)}
                 />
               </label>
               <label>
@@ -1038,6 +1040,7 @@ function App() {
                 </select>
               </label>
             </div>
+            <FieldError message={errors.runs} />
             <label className="check">
               {t.cache}
               <HelpIcon hint={fieldHints[t.cache]} />
@@ -1047,6 +1050,7 @@ function App() {
                 onChange={(e) => patch({ disableCache: e.target.checked })}
               />
             </label>
+            </div>
             <fieldset>
               <legend>{t.throttling}</legend>
               <div className="grid">
@@ -1266,7 +1270,10 @@ function App() {
                   />
                 </label>
               </div>
+              <FieldError message={errors.interval} />
+              <FieldError message={errors.timeout} />
             </fieldset>
+            <div className="card">
             <label>
               {t.ua}
               <HelpIcon hint={fieldHints[t.ua]} />
@@ -1295,6 +1302,7 @@ function App() {
                 }
               />
             </label>
+            </div>
             <fieldset>
               <legend>{t.thresholds}</legend>
               <div className="grid">
@@ -1506,6 +1514,16 @@ function App() {
                   {t.validateActions}
                 </button>
               </div>
+              <FieldError message={errors.actions || pickError} />
+              {checks.length > 0 && (
+                <ul className="selector-checks" role="status">
+                  {checks.map((check) => (
+                    <li className={check.found ? "success" : "failure"} key={check.selector}>
+                      {check.found ? "✓" : "×"} {check.selector}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {pickerStatus && (
                 <small>
                   {pickerStatus === "active"
@@ -1541,41 +1559,88 @@ function App() {
                 onChange={(e) => void importProfile(e.target.files?.[0])}
               />
             </div>
+            <FieldError message={importError} />
             <div className="run-box">
-              <select
-                value={kind}
-                onChange={(e) => setKind(e.target.value as SeriesKind)}
-              >
-                <option value="before">{t.before}</option>
-                <option value="after">{t.after}</option>
-                <option value="custom">{t.custom}</option>
-              </select>
-              {kind === "after" && (
+              <label>
+                {lang === "pl" ? "Rodzaj serii" : "Series type"}
                 <select
-                  value={referenceId}
-                  onChange={(e) => setReferenceId(e.target.value)}
+                  title={lang === "pl" ? "„Przed zmianą” tworzy referencję; „Po zmianie” porównuje z nią wynik." : "“Before change” creates the reference; “After change” is compared with it."}
+                  value={kind}
+                  onChange={(e) => setKind(e.target.value as SeriesKind)}
                 >
-                  <option value="">{t.latestBaseline}</option>
-                  {series
-                    .filter((s) => s.profileId === profile.id && s.kind === "before" && sameComparisonContext(s, { profileSnapshot: profile, aggregate: profile.aggregate } as Series) && pageResults(s).every(page => page.successful > 0))
-                    .map((s) => (
+                  <option value="before">{t.before}</option>
+                  <option value="after">{t.after}</option>
+                  <option value="custom">{t.custom}</option>
+                </select>
+              </label>
+              {kind === "after" && (
+                <label>
+                  {lang === "pl" ? "Porównaj z" : "Compare with"}
+                  <select
+                    title={lang === "pl" ? "Seria „przed” o tym samym kontekście pomiaru." : "A “before” series measured under the same conditions."}
+                    value={referenceId}
+                    onChange={(e) => setReferenceId(e.target.value)}
+                  >
+                    <option value="">{t.latestBaseline}</option>
+                    {baselines.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.label} · {new Date(s.createdAt).toLocaleString(lang)}
                       </option>
                     ))}
-                </select>
+                  </select>
+                </label>
+              )}
+              {kind === "after" && (() => {
+                const used = baselines.find((item) => !referenceId || item.id === referenceId);
+                return (
+                  <p className={used ? "run-note" : "run-note run-warning"}>
+                    {used
+                      ? `${lang === "pl" ? "Porównanie z" : "Compared with"}: ${used.label} · ${formatSeriesDate(used.createdAt, lang)}`
+                      : lang === "pl" ? "Brak zgodnej serii „przed” dla tego profilu." : "No compatible “before” series for this profile."}
+                  </p>
+                );
+              })()}
+              {kind !== "custom" && (
+                <label>
+                  {lang === "pl" ? "Smoke po pomiarze" : "Smoke after measuring"}
+                  <select
+                    title={lang === "pl" ? "Opcjonalny suite smoke uruchamiany po pomiarach; jego wynik wchodzi do werdyktu." : "Optional smoke suite run after the measurements; its result is part of the verdict."}
+                    value={flowSuiteId}
+                    onChange={(e) => setFlowSuiteId(e.target.value)}
+                  >
+                    <option value="">{lang === "pl" ? "Bez smoke testów" : "No smoke tests"}</option>
+                    {suites.map((item) => (
+                      <option key={item.id} value={item.id}>Smoke: {item.name}</option>
+                    ))}
+                  </select>
+                </label>
               )}
               {kind === "custom" && (
-                <input
-                  placeholder={t.label}
-                  value={label}
-                  onChange={(e) => setLabel(e.target.value)}
-                />
+                <label>
+                  {t.label}
+                  <input
+                    title={lang === "pl" ? "Nazwa serii widoczna w historii." : "Series name shown in history."}
+                    value={label}
+                    onChange={(e) => setLabel(e.target.value)}
+                  />
+                </label>
               )}
-              {progress && (
-                <small>
-                  {t.progress}: {progress.done}/{progress.total}
-                </small>
+              {job ? (
+                <JobProgress job={job} lang={lang} />
+              ) : (
+                profile.urls.length > 0 && (
+                  <p className="run-note">
+                    {lang === "pl" ? "Szacowany czas: ok." : "Estimated time: about"} {formatDuration(estimate)}.
+                    {profile.engine === "browser" && (
+                      <span className="run-warning">
+                        {" "}
+                        {lang === "pl"
+                          ? "Karta testowa otworzy się na pierwszym planie i będzie zabierać fokus — nie przełączaj kart do końca testu."
+                          : "The test tab opens in the foreground and takes focus — do not switch tabs until the test ends."}
+                      </span>
+                    )}
+                  </p>
+                )
               )}
               <button
                 className="primary"
@@ -1587,13 +1652,13 @@ function App() {
               {running && (
                 <button
                   className="danger"
-                  onClick={() => {
-                    cancelRef.current = true;
-                  }}
+                  disabled={job?.stopRequested}
+                  onClick={() => void stopJob()}
                 >
                   {t.stop}
                 </button>
               )}
+              <FieldError message={runError} />
             </div>
             {profiles.length > 0 && (
               <details>
@@ -1696,6 +1761,7 @@ function App() {
             </fieldset>
             {trendSeries.length > 1 && (
               <section className="history-trend" aria-label={t.historyTrend}>
+                {new Set(trendSeries.map(seriesMetricsVersion)).size > 1 && <p className="comparison-warning">{metricsVersionWarning(lang)}</p>}
                 <div>
                   <strong>{t.historyTrend}</strong>
                   <label>
@@ -1732,12 +1798,14 @@ function App() {
                     <span>{t.before}: <b>{selectedComparison[0].label}</b><small>{formatSeriesDate(selectedComparison[0].createdAt, lang)}</small></span>
                     <span>{t.after}: <b>{selectedComparison[1].label}</b><small>{formatSeriesDate(selectedComparison[1].createdAt, lang)}</small></span>
                   </div>
-                  {!sameComparisonContext(selectedComparison[0], selectedComparison[1]) && (
-                    <p className="comparison-warning">{t.comparisonContextWarning}</p>
+                  {sameComparisonContext(selectedComparison[0], selectedComparison[1]) ? (
+                    <VerdictBanner series={selectedComparison[1]} reference={selectedComparison[0]} language={lang} />
+                  ) : (
+                    <ContextWarning left={selectedComparison[0]} right={selectedComparison[1]} language={lang} />
                   )}
                   {sameComparisonContext(selectedComparison[0], selectedComparison[1]) && pageResults(selectedComparison[1]).map(page => {
                     const before = pageResults(selectedComparison[0]).find(candidate => candidate.url === page.url);
-                    return <div key={page.url}><strong>{page.url}</strong><small>{lang === "pl" ? "Udane próby przed / po" : "Successful attempts before / after"}: {before?.successful ?? 0}/{before?.expected ?? 0} · {page.successful}/{page.expected}</small>{!before?.successful || !page.successful ? <p className="comparison-warning">{lang === "pl" ? "Brak udanych prób — porównanie niedostępne." : "No successful attempts — comparison unavailable."}</p> : <ComparisonTable baseline={before.summary} current={page.summary} language={lang} />}</div>;
+                    return <div key={page.url}><strong>{page.url}</strong><small>{lang === "pl" ? "Udane próby przed / po" : "Successful attempts before / after"}: {before?.successful ?? 0}/{before?.expected ?? 0} · {page.successful}/{page.expected}</small>{!before?.successful || !page.successful ? <p className="comparison-warning">{lang === "pl" ? "Brak udanych prób — porównanie niedostępne." : "No successful attempts — comparison unavailable."}</p> : <ComparisonTable baseline={before.summary} current={page.summary} baselineRuns={before.runs} currentRuns={page.runs} language={lang} />}</div>;
                   })}
                 </>
               )}
@@ -1750,6 +1818,10 @@ function App() {
                   ? series.find(
                       (candidate) => candidate.id === item.referenceSeriesId,
                     )
+                  : undefined;
+                const smokeRun = smokeRuns.find((candidate) => candidate.id === item.smokeRunId);
+                const verdict = item.kind === "after" || item.smokeExpected
+                  ? combinedVerdict(item, reference, smokeRun, lang)
                   : undefined;
                 return (
                   <article className="result" key={item.id}>
@@ -1773,17 +1845,26 @@ function App() {
                         </small>
                       </details>
                     </div>
-                    {reference && !sameComparisonContext(reference, item) && <p className="comparison-warning">{t.comparisonContextWarning}</p>}
-                    {pageResults(item).map(page => <div key={page.url}><strong>{page.url}</strong><small>{lang === "pl" ? "Udane próby" : "Successful attempts"}: {page.successful}/{page.expected} · {page.successful < page.expected ? (lang === "pl" ? "Seria częściowa / nieudana" : "Partial / failed series") : "OK"}</small><ComparisonTable baseline={reference && sameComparisonContext(reference, item) ? pageResults(reference).find(before => before.url === page.url)?.summary : undefined} current={page.summary} language={lang} /></div>)}
-                    <p
-                      className={
-                        item.thresholdFailures.length || isPartialSeries(item) ? "failure" : "success"
-                      }
-                    >
-                      {item.thresholdFailures.length
-                        ? item.thresholdFailures[0]
-                        : isPartialSeries(item) ? (lang === "pl" ? "Seria częściowa lub nieudana." : "Partial or failed series.") : "✓ OK"}
-                    </p>
+                    {reference && !sameComparisonContext(reference, item) && <ContextWarning left={reference} right={item} language={lang} />}
+                    {seriesMetricsVersion(item) < metricsVersionFor(item.profileSnapshot.engine) && <p className="comparison-warning">{lang === "pl" ? "Starsza wersja metryk: tej serii nie można porównywać z nowymi pomiarami." : "Legacy metric version: this series is not comparable with new measurements."}</p>}
+                    <VerdictBanner series={item} reference={reference} smokeRun={smokeRun} language={lang}>
+                      {verdict && <small>{lang === "pl" ? "Wynik łączny" : "Combined result"}: {verdictLabel[lang][verdict.status]}</small>}
+                      {[...new Set([
+                        ...(verdict ?? combinedVerdict(item, reference, smokeRun, lang)).reasons,
+                        ...item.thresholdFailures.filter((text) => /zatrzymana|przerwana|stopped|interrupted/.test(text)),
+                      ])].map((reason) => <small key={reason}>{reason}</small>)}
+                      {smokeRun && (
+                        <details>
+                          <summary>
+                            Smoke: {smokeRun.results.filter((result) => result.status === "passed").length}/{smokeRun.suiteSnapshot.cases.length}
+                          </summary>
+                          {smokeRun.results.flatMap((result) => result.failures.map((failure) => (
+                            <p key={`${result.id}-${failure}`}>{result.caseName}: {failure}</p>
+                          )))}
+                        </details>
+                      )}
+                    </VerdictBanner>
+                    {pageResults(item).map(page => <div key={page.url}><strong>{page.url}</strong><small>{lang === "pl" ? "Udane próby" : "Successful attempts"}: {page.successful}/{page.expected} · {page.successful < page.expected ? (lang === "pl" ? "Seria częściowa / nieudana" : "Partial / failed series") : "OK"}</small><ComparisonTable baseline={reference && sameComparisonContext(reference, item) ? pageResults(reference).find(before => before.url === page.url)?.summary : undefined} current={page.summary} baselineRuns={reference ? pageResults(reference).find(before => before.url === page.url)?.runs : undefined} currentRuns={page.runs} language={lang} /></div>)}
                     {pageResults(item).map(page => <div key={page.url}><small>{page.url}</small><RunSpread runs={page.runs} title={t.spread} failed={t.failed} /></div>)}
                     <details>
                       <summary>
@@ -1823,6 +1904,27 @@ function App() {
                         {comparisonIds.includes(item.id) ? "✓ " : ""}{t.selectForCompare}
                       </button>
                       <button
+                        onClick={async () => {
+                          const report = ticketReport({
+                            series: item,
+                            reference,
+                            smokeRun,
+                            previousSmokeRun: smokeRun && previousRun(smokeRuns, smokeRun),
+                            lang,
+                          });
+                          try {
+                            await navigator.clipboard.writeText(report);
+                            setCopiedId(item.id);
+                          } catch {
+                            download(report, `${item.label.replace(/[\\/:*?"<>|]+/g, "-")}.md`, "text/markdown");
+                          }
+                        }}
+                      >
+                        {copiedId === item.id
+                          ? lang === "pl" ? "✓ Skopiowano" : "✓ Copied"
+                          : lang === "pl" ? "Raport do ticketu" : "Ticket report"}
+                      </button>
+                      <button
                         onClick={() =>
                           download(
                             seriesCsv(item),
@@ -1844,39 +1946,50 @@ function App() {
                       >
                         HTML
                       </button>
-                      {(["har", "trace", "debug"] as const).map((type) => {
-                        const artifact = artifactByKind(item, type);
-                        return (
-                          artifact && (
-                            <button
-                              key={type}
-                              onClick={() =>
-                                download(
-                                  artifact.content,
-                                  artifact.filename,
-                                  artifact.mimeType,
-                                )
-                              }
-                            >
-                              {type.toUpperCase()}
-                            </button>
-                          )
-                        );
-                      })}
                       <button
-                        onClick={async () => {
-                          if (!confirm(lang === "pl" ? `Usunąć serię „${item.label}”?` : `Delete series “${item.label}”?`)) return;
-                          await db.series.delete(item.id);
-                          await reload();
+                        onClick={() => {
+                          setComparisonIds((current) => current.filter((id) => id !== item.id));
+                          void removeWithUndo(
+                            lang,
+                            lang === "pl" ? `Usunięto serię „${item.label}”.` : `Series “${item.label}” deleted.`,
+                            () => db.series.delete(item.id),
+                            () => db.series.put(item),
+                          );
                         }}
                       >
                         {t.delete}
                       </button>
                     </div>
-                    <Waterfall
-                      artifact={artifactByKind(item, "har")}
-                      lang={lang}
-                    />
+                    {seriesUrls(item).map((url, urlIndex) => {
+                      const artifacts = (["har", "trace", "debug"] as const).flatMap(
+                        (type) => artifactByKind(item, type, url) ?? [],
+                      );
+                      const traceError = item.diagnostics?.find((entry) => entry.url === url)?.error;
+                      if (!artifacts.length && !traceError) return null;
+                      return (
+                        <div key={url}>
+                          <small>{url}</small>
+                          <div className="button-row">
+                            {artifacts.map((artifact) => (
+                              <button
+                                key={artifact.kind}
+                                onClick={() =>
+                                  download(
+                                    artifact.content,
+                                    `${item.label.replace(/[\\/:*?"<>|]+/g, "-")}-url${urlIndex + 1}-${artifact.filename}`,
+                                    artifact.mimeType,
+                                  )
+                                }
+                              >
+                                {artifact.kind.toUpperCase()}
+                              </button>
+                            ))}
+                          </div>
+                          {traceError && <small>Trace: {traceError}</small>}
+                          <Waterfall artifact={artifactByKind(item, "har", url)} lang={lang} />
+                        </div>
+                      );
+                    })}
                   </article>
                 );
               })
@@ -1956,7 +2069,7 @@ function App() {
                           ),
                         )
                         .catch((error) =>
-                          alert(`${t.exportPdf}: ${String(error)}`),
+                          toast(`${t.exportPdf}: ${String(error)}`, { tone: "error" }),
                         )
                     }
                   >
@@ -1982,12 +2095,20 @@ function App() {
                   }}
                 />
               </label>
-              <button
-                disabled={!validRetention}
-                onClick={() => void applyRetention()}
-              >
-                {t.retain}
-              </button>
+              {retentionRemovalCount > 0 ? (
+                <ConfirmButton
+                  lang={lang}
+                  label={t.retain}
+                  question={lang === "pl"
+                    ? `Retencja zachowa ${retention} z ${series.length} serii i trwale usunie ${retentionRemovalCount}.`
+                    : `Retention keeps ${retention} of ${series.length} series and permanently deletes ${retentionRemovalCount}.`}
+                  onConfirm={applyRetention}
+                />
+              ) : (
+                <button disabled={!validRetention} onClick={() => void applyRetention()}>
+                  {t.retain}
+                </button>
+              )}
               <small className={retentionError ? "retention-error" : "retention-preview"}>
                 {retentionError ||
                   (validRetention
@@ -2002,16 +2123,19 @@ function App() {
                       ? "Podaj pełną liczbę od 1 do 1000."
                       : "Enter a whole number from 1 to 1000.")}
               </small>
-              <button
+              <ConfirmButton
+                lang={lang}
                 className="danger"
-                onClick={async () => {
-                  if (!confirm(lang === "pl" ? `Usunąć całą historię (${series.length} serii)?` : `Delete all history (${series.length} series)?`)) return;
+                disabled={!series.length}
+                label={t.clear}
+                question={lang === "pl" ? `Trwale usunąć całą historię (${series.length} serii)?` : `Permanently delete all history (${series.length} series)?`}
+                onConfirm={async () => {
                   await db.series.clear();
-                  await reload();
+                  setComparisonIds([]);
+                  notifyDbChanged();
+                  toast(lang === "pl" ? "Historia wyczyszczona." : "History cleared.");
                 }}
-              >
-                {t.clear}
-              </button>
+              />
             </div>
           </section>
         )}
@@ -2073,14 +2197,15 @@ function App() {
         >
           ☕ {t.coffee}
         </a>
-        <small>v0.1.0 · local only</small>
-        <small className="manual-tip">
-          Tip:{" "}
-          {lang === "pl"
-            ? "załaduj dist/ jako „Rozpakowane rozszerzenie” w chrome://extensions, aby odebrać wersję ręcznie."
-            : "load dist/ as an unpacked extension in chrome://extensions for manual acceptance."}
-        </small>
+        <a className="brand-link" href="https://ion301.com" target="_blank" rel="noopener noreferrer">
+          <picture>
+            <source srcSet={logoOnDark} media="(prefers-color-scheme: dark)" />
+            <img src={logoOnLight} alt="ion301" />
+          </picture>
+        </a>
+        <small>v{chrome.runtime.getManifest().version} · local only</small>
       </footer>
+      <Toasts lang={lang} />
     </main>
   );
 }

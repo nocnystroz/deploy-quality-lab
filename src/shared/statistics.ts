@@ -1,4 +1,5 @@
-import type { Aggregate, Metrics, Series, TestRun, Thresholds } from './types';
+import type { Aggregate, Engine, Metrics, Series, TestRun, Thresholds } from './types';
+import { comparisonTone, metricSamples, noiseTolerance } from './metric-quality';
 
 export function percentile(values: number[], p: number): number | undefined {
   const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
@@ -12,6 +13,25 @@ export function aggregateValue(values: number[], aggregate: Aggregate): number |
   return percentile(values, aggregate === 'p50' || aggregate === 'median' ? .5 : aggregate === 'p75' ? .75 : .9);
 }
 
+/**
+ * v2 (Chrome only): total from navigation timing, transfer from CDP, CLS session
+ * windows, no tracing during measured runs. HTTP fetch measurements are unchanged.
+ */
+export function metricsVersionFor(engine: Engine): number {
+  return engine === 'browser' ? 2 : 1;
+}
+
+export const seriesMetricsVersion = (series: Pick<Series, 'metricsVersion'>): number => series.metricsVersion ?? 1;
+
+/** A status is a category, so it is never interpolated: any HTTP error wins, otherwise the most frequent code. */
+export function aggregateStatus(values: number[]): number | undefined {
+  const errors = values.filter(value => value >= 400);
+  const pool = errors.length ? errors : values;
+  const counts = new Map<number, number>();
+  for (const value of pool) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0];
+}
+
 export function summarize(runs: TestRun[], aggregate: Aggregate): Metrics | undefined {
   if (new Set(runs.map(run => run.url)).size > 1) return undefined;
   const metrics = runs.flatMap(run => run.metrics && !run.error ? [run.metrics] : []);
@@ -19,7 +39,8 @@ export function summarize(runs: TestRun[], aggregate: Aggregate): Metrics | unde
   const fields: (keyof Metrics)[] = ['totalMs', 'ttfbMs', 'domContentLoadedMs', 'loadMs', 'fcpMs', 'lcpMs', 'cls', 'inpMs', 'transferBytes', 'status'];
   const result: Partial<Metrics> = {};
   for (const field of fields) {
-    const value = aggregateValue(metrics.map(m => m[field]).filter((v): v is number => typeof v === 'number'), aggregate);
+    const values = metrics.map(m => m[field]).filter((v): v is number => typeof v === 'number');
+    const value = field === 'status' ? aggregateStatus(values) : aggregateValue(values, aggregate);
     if (value !== undefined) result[field] = Math.round(value * 100) / 100;
   }
   return result as Metrics;
@@ -44,7 +65,7 @@ export function isPartialSeries(series: Series): boolean {
 export function measurementContextKey(series: Series): string {
   const p = series.profileSnapshot;
   return JSON.stringify([
-    p.engine, series.aggregate === 'p50' ? 'median' : series.aggregate,
+    seriesMetricsVersion(series), p.engine, series.aggregate === 'p50' ? 'median' : series.aggregate,
     p.runs, p.disableCache, p.userAgent ?? '', p.blockedPatterns ?? [], p.actions ?? [],
     [p.network?.downloadKbps ?? 0, p.network?.uploadKbps ?? 0, p.network?.latencyMs ?? 0],
     p.cpuSlowdown ?? 1,
@@ -53,22 +74,32 @@ export function measurementContextKey(series: Series): string {
   ]);
 }
 
+export function sameComparisonContext(left: Series, right: Series): boolean {
+  const urls = (series: Series) => JSON.stringify([...(series.profileSnapshot.urls ?? [])].sort());
+  return urls(left) === urls(right) && measurementContextKey(left) === measurementContextKey(right);
+}
+
 export function medianRun(runs: TestRun[]): TestRun | undefined {
   const valid = runs.filter(r => r.metrics).sort((a, b) => a.metrics!.totalMs - b.metrics!.totalMs);
   return valid[Math.floor(valid.length / 2)];
 }
 
-export function thresholdFailures(summary: Metrics | undefined, thresholds: Thresholds, reference?: Series): string[] {
-  if (!summary) return ['Brak udanych pomiarów.'];
+export function thresholdFailures(summary: Metrics | undefined, thresholds: Thresholds, reference?: Pick<Series, 'summary' | 'runs'>, lang: 'pl' | 'en' = 'pl', runs: TestRun[] = []): string[] {
+  const pl = lang === 'pl';
+  if (!summary) return [pl ? 'Brak udanych pomiarów.' : 'No successful measurements.'];
   const failures: string[] = [];
-  const checks: [keyof Thresholds, keyof Metrics, string][] = [['totalMs', 'totalMs', 'Całkowity czas'], ['ttfbMs', 'ttfbMs', 'TTFB'], ['lcpMs', 'lcpMs', 'LCP']];
+  const checks: [keyof Thresholds, keyof Metrics, string][] = [['totalMs', 'totalMs', pl ? 'Całkowity czas' : 'Total time'], ['ttfbMs', 'ttfbMs', 'TTFB'], ['lcpMs', 'lcpMs', 'LCP']];
   for (const [limitKey, metricKey, label] of checks) {
     const limit = thresholds[limitKey]; const value = summary[metricKey];
-    if (typeof limit === 'number' && typeof value === 'number' && value > limit) failures.push(`${label}: ${value} ms > próg ${limit} ms`);
+    if (typeof limit === 'number' && typeof value === 'number' && value > limit) failures.push(`${label}: ${value} ms > ${pl ? 'próg' : 'limit'} ${limit} ms`);
   }
   if (thresholds.regressionPercent !== undefined && reference?.summary?.totalMs) {
-    const regression = ((summary.totalMs - reference.summary.totalMs) / reference.summary.totalMs) * 100;
-    if (regression > thresholds.regressionPercent) failures.push(`Regresja: +${regression.toFixed(1)}% > próg +${thresholds.regressionPercent}%`);
+    // Both conditions must hold: over the percentage limit and outside the noise band used for table colours.
+    const before = reference.summary.totalMs;
+    const regression = ((summary.totalMs - before) / before) * 100;
+    const tolerance = noiseTolerance('totalMs', metricSamples(reference.runs, 'totalMs'), metricSamples(runs, 'totalMs'), before);
+    if (regression > thresholds.regressionPercent && comparisonTone(summary.totalMs, before, tolerance) === 'worse')
+      failures.push(`${pl ? 'Regresja' : 'Regression'}: +${regression.toFixed(1)}% > ${pl ? 'próg' : 'limit'} +${thresholds.regressionPercent}%, ${pl ? 'powyżej szumu' : 'above noise'} ±${Math.round(tolerance)} ms`);
   }
   return failures;
 }

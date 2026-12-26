@@ -1,6 +1,6 @@
 .seo-hint {
   margin: -3px 0 8px;
-  color: #64748b;
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.35;
 }
@@ -17,6 +17,6 @@
   right: 6px;
   border: 0;
   background: transparent;
-  color: #b42318;
+  color: var(--danger);
   cursor: pointer;
 }

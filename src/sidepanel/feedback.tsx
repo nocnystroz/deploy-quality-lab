@@ -1,0 +1,175 @@
+/** In-panel replacements for alert()/confirm() and the running-job progress. */
+import { useEffect, useRef, useState } from "react";
+import type { JobView } from "../shared/job";
+import type { Language } from "./i18n";
+
+export interface ToastOptions {
+  tone?: "ok" | "info" | "error";
+  actionLabel?: string;
+  onAction?: () => unknown;
+  timeout?: number;
+}
+type Toast = ToastOptions & { id: number; message: string };
+
+const UNDO_MS = 8000;
+let toasts: Toast[] = [];
+let nextId = 0;
+const listeners = new Set<(items: Toast[]) => void>();
+const publish = (items: Toast[]) => {
+  toasts = items.slice(-3);
+  listeners.forEach(listener => listener(toasts));
+};
+export const toast = (message: string, options: ToastOptions = {}) => publish([...toasts, { ...options, message, id: ++nextId }]);
+const dismiss = (id: number) => publish(toasts.filter(item => item.id !== id));
+
+const DB_CHANGED = "dql-db-changed";
+export const notifyDbChanged = () => window.dispatchEvent(new Event(DB_CHANGED));
+/** Keeps a view current after an undo made while another tab was open. */
+export function useDbChanged(reload: () => unknown) {
+  const callback = useRef(reload);
+  callback.current = reload;
+  useEffect(() => {
+    const listener = () => void callback.current();
+    window.addEventListener(DB_CHANGED, listener);
+    return () => window.removeEventListener(DB_CHANGED, listener);
+  }, []);
+}
+
+/** Deletes at once and offers to put exactly the same record back. */
+export async function removeWithUndo(lang: Language, message: string, remove: () => Promise<unknown>, restore: () => Promise<unknown>) {
+  try {
+    await remove();
+  } catch (error) {
+    toast(String(error), { tone: "error" });
+    return;
+  }
+  notifyDbChanged();
+  toast(message, {
+    tone: "info",
+    timeout: UNDO_MS,
+    actionLabel: lang === "pl" ? "Cofnij" : "Undo",
+    onAction: async () => {
+      try {
+        await restore();
+        notifyDbChanged();
+        toast(lang === "pl" ? "Przywrócono." : "Restored.", { timeout: 3000 });
+      } catch (error) {
+        toast(String(error), { tone: "error" });
+      }
+    },
+  });
+}
+
+function ToastItem({ item, lang }: { item: Toast; lang: Language }) {
+  const [held, setHeld] = useState(false);
+  const timeout = item.timeout ?? (item.tone === "error" ? 0 : 5000);
+  useEffect(() => {
+    // Never disappears from under the pointer or keyboard focus.
+    if (held || !timeout) return;
+    const timer = setTimeout(() => dismiss(item.id), timeout);
+    return () => clearTimeout(timer);
+  }, [held, timeout, item.id]);
+  return (
+    <div
+      className={`toast toast-${item.tone ?? "ok"}`}
+      role={item.tone === "error" ? "alert" : undefined}
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+    >
+      <span>{item.message}</span>
+      {item.actionLabel && (
+        <button
+          className="toast-action"
+          onClick={() => {
+            dismiss(item.id);
+            void item.onAction?.();
+          }}
+        >
+          {item.actionLabel}
+        </button>
+      )}
+      <button className="toast-close" aria-label={lang === "pl" ? "Zamknij" : "Close"} onClick={() => dismiss(item.id)}>
+        ×
+      </button>
+    </div>
+  );
+}
+
+export function Toasts({ lang }: { lang: Language }) {
+  const [items, setItems] = useState(toasts);
+  useEffect(() => {
+    listeners.add(setItems);
+    return () => void listeners.delete(setItems);
+  }, []);
+  return (
+    <div className="toasts" role="status" aria-live="polite">
+      {items.map(item => (
+        <ToastItem key={item.id} item={item} lang={lang} />
+      ))}
+    </div>
+  );
+}
+
+export function FieldError({ message }: { message?: string }) {
+  return message ? <p className="field-error" role="alert">{message}</p> : null;
+}
+
+/** Asks inside the panel before a bulk, irreversible operation. */
+export function ConfirmButton({ label, question, lang, className, disabled, onConfirm }: {
+  label: string;
+  question: string;
+  lang: Language;
+  className?: string;
+  disabled?: boolean;
+  onConfirm: () => unknown;
+}) {
+  const [open, setOpen] = useState(false);
+  if (!open)
+    return (
+      <button className={className} disabled={disabled} onClick={() => setOpen(true)}>
+        {label}
+      </button>
+    );
+  return (
+    <div className="confirm-box" role="alertdialog" aria-label={question} onKeyDown={event => event.key === "Escape" && setOpen(false)}>
+      <span>{question}</span>
+      <div className="button-row">
+        <button
+          className="danger"
+          onClick={() => {
+            setOpen(false);
+            void onConfirm();
+          }}
+        >
+          {lang === "pl" ? "Tak, usuń" : "Yes, delete"}
+        </button>
+        <button autoFocus onClick={() => setOpen(false)}>
+          {lang === "pl" ? "Anuluj" : "Cancel"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function formatDuration(ms: number): string {
+  const seconds = Math.max(1, Math.round(ms / 1000));
+  if (seconds < 60) return `${seconds} s`;
+  const minutes = Math.floor(seconds / 60);
+  return seconds % 60 ? `${minutes} min ${seconds % 60} s` : `${minutes} min`;
+}
+
+export function JobProgress({ job, lang }: { job: JobView; lang: Language }) {
+  const pl = lang === "pl";
+  return (
+    <div className="job-progress" role="status">
+      <progress max={job.total} value={job.done} aria-label={pl ? "Postęp" : "Progress"} />
+      <small>
+        {job.done}/{job.total} · {job.name}
+        {job.etaMs && job.done < job.total ? ` · ${pl ? "pozostało ok." : "about"} ${formatDuration(job.etaMs)}${pl ? "" : " left"}` : ""}
+      </small>
+      {job.url && <small className="job-url">{job.url}</small>}
+    </div>
+  );
+}

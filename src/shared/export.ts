@@ -1,6 +1,6 @@
 import type { Artifact, Series } from './types';
 import { strToU8, zipSync } from 'fflate';
-import { pageResults, measurementContextKey, isPartialSeries } from './statistics';
+import { pageResults, measurementContextKey, isPartialSeries, seriesMetricsVersion } from './statistics';
 
 export const historyMetrics = ['totalMs', 'ttfbMs', 'domContentLoadedMs', 'loadMs', 'fcpMs', 'lcpMs', 'cls', 'inpMs', 'transferBytes', 'status'] as const;
 export type HistoryMetric = typeof historyMetrics[number];
@@ -13,7 +13,7 @@ export function historyCsv(series: Series[], metrics: HistoryMetric[]): string {
 }
 
 function historyRows(series: Series[], metrics: HistoryMetric[]): (string | number)[][] {
-  return [['createdAt', 'label', 'kind', 'profile', 'url', 'engine', 'configuration', 'successfulRuns', 'expectedRuns', ...metrics], ...series.flatMap(item => pageResults(item).map(page => [item.createdAt, item.label, item.kind, item.profileName, page.url, item.profileSnapshot.engine ?? '', JSON.stringify(item.profileSnapshot), page.successful, page.expected, ...metrics.map(metric => page.summary?.[metric] ?? '')]))];
+  return [['createdAt', 'label', 'kind', 'profile', 'url', 'engine', 'configuration', 'successfulRuns', 'expectedRuns', 'metricsVersion', ...metrics], ...series.flatMap(item => pageResults(item).map(page => [item.createdAt, item.label, item.kind, item.profileName, page.url, item.profileSnapshot.engine ?? '', JSON.stringify(item.profileSnapshot), page.successful, page.expected, seriesMetricsVersion(item), ...metrics.map(metric => page.summary?.[metric] ?? '')]))];
 }
 
 export async function historyXlsx(series: Series[], metrics: HistoryMetric[]): Promise<ArrayBuffer> {
@@ -90,7 +90,7 @@ export function reportHtml(series: Series, reference?: Series): string {
   const groups = new Map<string, typeof series.runs>();
   for (const run of series.runs.filter(run => run.metrics)) groups.set(run.url, [...(groups.get(run.url) ?? []), run]);
   const byUrl = [...groups].map(([url, runs]) => `<tr><th>${esc(url)}</th><td>${runs.length}</td><td>${runs.map(run => Math.round(run.metrics!.totalMs)).join(', ')}</td></tr>`).join('');
-  return `<!doctype html><meta charset="utf-8"><title>Deploy Speed Tester – ${safe.label}</title><style>body{font:15px system-ui;margin:32px;color:#18212f}table{border-collapse:collapse;margin:16px 0}th,td{padding:8px 12px;border:1px solid #d8dee9;text-align:left}.bad{color:#b42318}pre{background:#f4f6f8;padding:12px;overflow:auto}</style><h1>${safe.profileName}: ${safe.label}</h1><p>${safe.createdAt}</p><p class="${safe.failures.length || partial ? 'bad' : ''}">${safe.failures.length ? safe.failures.join('; ') : partial ? 'Seria częściowa lub nieudana.' : 'Wszystkie progi spełnione.'}</p><table><thead><tr><th>Metryka</th><th>Seria</th><th>Referencja</th></tr></thead><tbody>${rows}</tbody></table><h2>Runy według URL</h2><table><thead><tr><th>URL</th><th>Udane runy</th><th>Total time (ms)</th></tr></thead><tbody>${byUrl}</tbody></table><h2>Konfiguracja serii</h2><pre>${esc(JSON.stringify(series.profileSnapshot, null, 2))}</pre>`;
+  return `<!doctype html><meta charset="utf-8"><title>Deploy Speed Tester – ${safe.label}</title><style>body{font:15px system-ui;margin:32px;color:#18212f}table{border-collapse:collapse;margin:16px 0}th,td{padding:8px 12px;border:1px solid #d8dee9;text-align:left}.bad{color:#b42318}pre{background:#f4f6f8;padding:12px;overflow:auto}</style><h1>${safe.profileName}: ${safe.label}</h1><p>${safe.createdAt}</p><p class="${safe.failures.length || partial ? 'bad' : ''}">${safe.failures.length ? safe.failures.join('; ') : partial ? 'Seria częściowa lub nieudana.' : 'Wszystkie progi spełnione.'}</p><table><thead><tr><th>Metryka</th><th>Seria</th><th>Referencja</th></tr></thead><tbody>${rows}</tbody></table><h2>Runy według URL</h2><table><thead><tr><th>URL</th><th>Udane runy</th><th>Total time (ms)</th></tr></thead><tbody>${byUrl}</tbody></table><p>Wersja metryk: ${seriesMetricsVersion(series)}</p><h2>Konfiguracja serii</h2><pre>${esc(JSON.stringify(series.profileSnapshot, null, 2))}</pre>`;
 }
 
 export function download(content: BlobPart, filename: string, type: string): void {
@@ -98,6 +98,9 @@ export function download(content: BlobPart, filename: string, type: string): voi
   chrome.downloads.download({ url, filename, saveAs: true }, () => setTimeout(() => URL.revokeObjectURL(url), 60_000));
 }
 
-export function artifactByKind(series: Series, kind: Artifact['kind']): Artifact | undefined {
-  return series.runs.flatMap(run => run.artifacts ?? []).find(artifact => artifact.kind === kind);
+/** Artifacts of one URL (or the first match): measured median run first, then the diagnostic run. */
+export function artifactByKind(series: Series, kind: Artifact['kind'], url?: string): Artifact | undefined {
+  const matches = (item: { url: string }) => url === undefined || item.url === url;
+  return [...series.runs.filter(matches), ...(series.diagnostics ?? []).filter(matches)]
+    .flatMap(item => item.artifacts ?? []).find(artifact => artifact.kind === kind);
 }
