@@ -1,11 +1,11 @@
 # Chrome Web Store — dane do formularza
 
 ## Podstawy
-- Nazwa: Deploy Quality Lab
+- Nazwa (z paczki): EN „Deploy Quality Lab – Multi-Run Website Speed Test & Core Web Vitals”, PL „Deploy Quality Lab – Test szybkości strony z wielu prób, Core Web Vitals”
 - Kategoria: Narzędzia dla programistów (Developer Tools)
 - Języki: polski, angielski
-- Strona: https://ion301.com
-- Pomoc: https://github.com/nocnystroz/deploy-quality-lab/issues
+- Strona: https://ion301.com/en/tools/deploy-quality-lab/ (PL: https://ion301.com/pl/narzedzia/deploy-quality-lab/)
+- Pomoc: https://ion301.com/en/tools/deploy-quality-lab/help/ (PL: https://ion301.com/pl/narzedzia/deploy-quality-lab/help/)
 - Polityka prywatności: https://github.com/nocnystroz/deploy-quality-lab/blob/main/PRIVACY.md
 - Grafiki: `marketing/screenshots/pl/`, `marketing/screenshots/en/` (1280×800)
 - Ikona sklepu: `marketing/promo/icon-128.png`
@@ -14,75 +14,151 @@
 - Film (pole „YouTube video”, obie wersje językowe): https://youtu.be/n56fVrFy6Tg — niepubliczny, tytuł i opis EN/PL, napisy EN/PL
 
 ## Krótki opis (limit 132 znaki)
-PL: Sprawdź, czy wdrożenie nic nie zepsuło: szybkość, Core Web Vitals, smoke testy i SEO przed i po. Lokalnie w Chrome.
+PL: Nie jeden strzał: szybkość z wielu prób (mediana, P75), Core Web Vitals, smoke testy i SEO przed i po wdrożeniu.
 
-EN: Check your deploy broke nothing: speed, Core Web Vitals, smoke and SEO tests, before and after. All local in Chrome.
+EN: Not a one-shot score: repeated runs (median, P75), Core Web Vitals, smoke and SEO tests, before and after your deploy.
 
 ## Opis szczegółowy — PL
-Deploy Quality Lab porównuje stronę przed wdrożeniem i po nim — bez serwera, konta i dodatkowych programów.
+🎯 KONIEC Z LOSOWYM WYNIKIEM. Jeden test to loteria. Wtyczka mierzy stronę wiele razy, liczy medianę, P75 lub P90 i pokazuje, czy różnica to prawdziwa regresja, czy tylko szum.
 
-WYDAJNOŚĆ
-• Total, TTFB, DOMContentLoaded, Load, FCP, LCP, CLS, INP i transfer
-• Wiele prób i adresów, P50/P75/P90, ograniczanie CPU i sieci, widok mobilny
-• Werdykt: regresja, bez zmian lub poprawa, z uwzględnieniem szumu pomiaru
-• Własne progi jakości
+🚀 Wdrożenie poszło. Czy na pewno nic się nie zepsuło?
 
-SMOKE TESTY I SEO
-• Status HTTP, przekierowania, widoczny tekst, selektory i kroki po załadowaniu
-• Błędy JavaScript, konsoli i nieudane żądania
-• Title, description, canonical, hreflang, robots, X-Robots-Tag, sitemap
+Deploy Quality Lab porównuje stronę przed wdrożeniem i po nim: szybkość, działanie i SEO. Bez serwera, bez konta i bez dodatkowych programów.
 
-HISTORIA I RAPORTY
-• Przepływ „przed → po” z jednym wynikiem
-• Trendy, waterfall, eksport CSV, XLSX, PDF, HTML, HAR i trace
-• Raport w Markdown do zgłoszenia
-• Opcjonalny harmonogram (działa, gdy przeglądarka jest uruchomiona)
+⚡ WYDAJNOŚĆ
+✔ Total, TTFB, DOMContentLoaded, Load, FCP, LCP, CLS, INP i transfer
+✔ Wiele prób i adresów, P50/P75/P90
+✔ Ograniczanie CPU i sieci, widok mobilny
+✔ Werdykt: regresja 🔴, bez zmian ⚪ lub poprawa 🟢, z uwzględnieniem szumu pomiaru
+✔ Własne progi jakości
 
-Dane zostają w Twojej przeglądarce. Podczas testu Chrome pokazuje informację o debugowaniu karty — to normalne: wtyczka tak mierzy stronę. Wyniki to pomiary laboratoryjne z Twojego komputera, nie dane od prawdziwych użytkowników.
+🧪 SMOKE TESTY
+✔ Status HTTP i przekierowania
+✔ Widoczny tekst, selektory i kroki po załadowaniu
+✔ Błędy JavaScript, błędy konsoli i nieudane żądania
+
+🔎 KONTROLA SEO
+✔ Title, meta description, canonical i hreflang
+✔ Robots, X-Robots-Tag i sitemap
+
+📊 HISTORIA I RAPORTY
+✔ Przepływ „przed → po” z jednym wynikiem
+✔ Trendy i waterfall
+✔ Eksport: CSV, XLSX, PDF, HTML, HAR i trace
+✔ Raport w Markdown do zgłoszenia
+✔ Opcjonalny harmonogram (działa, gdy przeglądarka jest uruchomiona)
+
+🎯 DLA KOGO?
+→ deweloperów i testerów sprawdzających wydanie
+→ specjalistów SEO pilnujących meta danych po zmianach
+→ właścicieli stron i agencji, którzy chcą mieć dowód „przed i po”
+
+🔒 TWOJE DANE
+Wyniki zostają w Twojej przeglądarce.
+
+ℹ️ WARTO WIEDZIEĆ
+• Podczas testu Chrome pokazuje informację o debugowaniu karty. To normalne: tak wtyczka mierzy stronę.
+• Wyniki to pomiary laboratoryjne z Twojego komputera, nie dane od prawdziwych użytkowników.
 
 ## Detailed description — EN
-Deploy Quality Lab compares your site before and after a deploy — no server, account or extra software.
+🎯 NO MORE LUCKY SCORES. A single test is a lottery. The extension measures your page many times, takes the median, P75 or P90 and tells you whether a change is a real regression or just noise.
 
-PERFORMANCE
-• Total, TTFB, DOMContentLoaded, Load, FCP, LCP, CLS, INP and transfer size
-• Multiple runs and URLs, P50/P75/P90, CPU and network throttling, mobile viewport
-• Verdict: regression, no change or improvement, with measurement noise taken into account
-• Your own quality thresholds
+🚀 The deploy is out. Are you sure nothing broke?
 
-SMOKE TESTS AND SEO
-• HTTP status, redirects, visible text, selectors and post-load steps
-• JavaScript errors, console errors and failed requests
-• Title, description, canonical, hreflang, robots, X-Robots-Tag, sitemap
+Deploy Quality Lab compares your site before and after a deploy: speed, behaviour and SEO. No server, no account, no extra software.
 
-HISTORY AND REPORTS
-• "Before → after" flow with a single result
-• Trends, waterfall, CSV, XLSX, PDF, HTML, HAR and trace export
-• Markdown report for your ticket
-• Optional schedule (runs while the browser is open)
+⚡ PERFORMANCE
+✔ Total, TTFB, DOMContentLoaded, Load, FCP, LCP, CLS, INP and transfer size
+✔ Multiple runs and URLs, P50/P75/P90
+✔ CPU and network throttling, mobile viewport
+✔ Verdict: regression 🔴, no change ⚪ or improvement 🟢, with measurement noise taken into account
+✔ Your own quality thresholds
 
-Your data stays in your browser. During a test Chrome shows a tab-debugging notice — this is expected: it is how the extension measures the page. Results are lab measurements from your machine, not real-user data.
+🧪 SMOKE TESTS
+✔ HTTP status and redirects
+✔ Visible text, selectors and post-load steps
+✔ JavaScript errors, console errors and failed requests
 
-## Privacy practices (wypełniaj po angielsku)
+🔎 SEO CHECKS
+✔ Title, meta description, canonical and hreflang
+✔ Robots, X-Robots-Tag and sitemap
 
-**Single purpose**
-Test a website's performance and basic correctness before and after a deployment, locally in the browser.
+📊 HISTORY AND REPORTS
+✔ "Before → after" flow with a single result
+✔ Trends and waterfall
+✔ Export: CSV, XLSX, PDF, HTML, HAR and trace
+✔ Markdown report for your ticket
+✔ Optional schedule (runs while the browser is open)
 
-**Permission justifications**
-| Permission | Justification |
-|---|---|
-| sidePanel | The whole user interface is a side panel. |
-| storage | Saves settings, the progress of a running test and the schedule locally. |
-| tabs | Opens, tracks and closes test tabs and reads the active tab URL when the user clicks "Use current page". |
-| windows | Opens the panel in a separate window on request. |
-| debugger | Uses the Chrome DevTools Protocol on test tabs to emulate network, CPU and viewport, capture requests, errors and traces for the measurements. |
-| scripting | Reads performance metrics and page content for checks, runs user-defined steps and the element picker. |
-| downloads | Saves reports and exports the user requests. |
-| alarms | Runs the optional schedule and resumes a test after the service worker sleeps. |
-| Host access `<all_urls>` | The user can test any website, including staging and local environments, so the addresses are not known in advance. |
+🎯 WHO IS IT FOR?
+→ developers and testers checking a release
+→ SEO specialists watching meta data after changes
+→ site owners and agencies who want "before and after" proof
 
-**Remote code:** No, I am not using remote code.
+🔒 YOUR DATA
+Results stay in your browser.
 
-**Data usage:** dane nie opuszczają przeglądarki do autora ani stron trzecich. Przeczytaj przy wypełnianiu definicję zbierania danych w formularzu; potwierdź trzy oświadczenia (brak sprzedaży, brak użycia poza celem, brak oceny zdolności kredytowej).
+ℹ️ GOOD TO KNOW
+• During a test Chrome shows a tab-debugging notice. This is expected: it is how the extension measures the page.
+• Results are lab measurements from your machine, not real-user data.
+
+## Prywatność (zakładka „Privacy practices”) — pola formularza
+
+Uwaga: poniższe uprawnienia muszą się zgadzać z tym, co pokazuje formularz. Ta wtyczka **nie ma** `activeTab` ani `contextMenus` — jeśli są na liście, to formularz innej wtyczki albo wgrana zła paczka.
+
+### Tylko jeden cel — opis (limit 1000)
+Deploy Quality Lab tests a website before and after a deployment, locally in the browser. The user enters the addresses to check; the extension loads them in test tabs several times, measures loading performance and Core Web Vitals, runs smoke and SEO checks defined by the user, compares the results and lets the user export a report. It serves only this purpose.
+
+### Uzasadnienia uprawnień (limit 1000 każde)
+
+**sidePanel**
+The whole user interface of the extension is a side panel, where the user sets up tests and reads the results.
+
+**storage**
+Saves the user's settings (language, how many series to keep), the progress of a running test and the schedule locally, so a test survives closing the panel.
+
+**tabs**
+Opens the test tabs, waits until they load, closes them after the measurement and reads the URL of the active tab when the user clicks "Use current page".
+
+**windows**
+Opens the panel in a separate window when the user asks for it.
+
+**debugger**
+Uses the Chrome DevTools Protocol only on the test tabs to disable cache, emulate network, CPU and viewport, and capture requests, console errors, screenshots of failed checks and performance traces. These measurements are the core function and cannot be obtained otherwise.
+
+**scripting**
+Reads performance metrics and page content from the tested pages (title, meta tags, visible text, selectors), runs the steps the user defined (click, wait, scroll) and the element picker.
+
+**downloads**
+Saves the reports and diagnostic files (CSV, XLSX, PDF, HTML, HAR, trace) when the user clicks an export button.
+
+**alarms**
+Runs the optional schedule of smoke tests and resumes a test after the service worker sleeps.
+
+**Uprawnienia dotyczące hosta (`<all_urls>`)**
+The user can test any website, including staging and local environments, so the addresses cannot be known in advance. The extension accesses only the addresses the user asks it to test (and resources those pages load) and the active tab when the user asks for it.
+
+**Zdalny kod:** Nie, nie używam zdalnego kodu / No, I am not using remote code.
+
+### Użycie danych
+
+Zasady Google (User Data FAQ, pyt. 3) wymagają ujawnienia także danych przetwarzanych i zapisywanych tylko lokalnie. Przypisanie do kategorii to nasza interpretacja.
+
+| Kategoria | Zaznaczyć? | Dlaczego |
+|---|---|---|
+| Informacje umożliwiające identyfikację | nie | |
+| Informacje zdrowotne | nie | |
+| Informacje finansowe i dane karty | nie | |
+| Informacje dotyczące uwierzytelniania | nie | brak funkcji logowania (HAR testowanej strony może zawierać nagłówki — ostrzega o tym polityka) |
+| Prywatna komunikacja | nie | |
+| Lokalizacja | nie | |
+| Historia online | **TAK** | adresy i tytuły testowanych stron, czasy testów w historii |
+| Aktywność użytkownika | **TAK** | monitorowanie sieci na kartach testowych |
+| Treść witryny | **TAK** | tekst, meta tagi, zrzuty i żądania testowanych stron |
+
+Trzy oświadczenia: **zaznacz wszystkie** (brak sprzedaży i przekazywania, brak użycia poza celem, brak oceny zdolności kredytowej).
+
+**URL polityki prywatności:** https://github.com/nocnystroz/deploy-quality-lab/blob/main/PRIVACY.md
 
 ## Instrukcja dla recenzenta (Test instructions)
 No account is needed. Open the side panel, accept the notice, enter https://example.com, set Runs to 3 and click the run button. Then open the Smoke tab and run the default scenario.
@@ -97,8 +173,8 @@ No account is needed. Open the side panel, accept the notice, enter https://exam
 | Small promo tile 440×280 | `marketing/promo/en/` lub `pl/small-440x280.png` |
 | Marquee 1400×560 | `marketing/promo/en/` lub `pl/marquee-1400x560.png` |
 | Official URL | ion301.com (wymaga weryfikacji domeny w Search Console) |
-| Homepage URL | https://ion301.com |
-| Support URL | https://github.com/nocnystroz/deploy-quality-lab/issues |
+| Homepage URL | https://ion301.com/en/tools/deploy-quality-lab/ (PL: /pl/narzedzia/deploy-quality-lab/) |
+| Support URL | https://ion301.com/en/tools/deploy-quality-lab/help/ (PL: /pl/narzedzia/deploy-quality-lab/help/) |
 | Mature content | No / Nie |
 | Domyślny język | English |
 
@@ -106,11 +182,6 @@ Nazwa i krótki opis przychodzą z paczki (`_locales/en`, `_locales/pl`).
 
 ### Distribution
 Visibility: Public · Regions: All regions · Pricing: Free · In-app purchases: brak (link „Kup mi kawę” to dobrowolne wsparcie, nie odblokowuje funkcji).
-
-### Privacy practices
-- Privacy policy URL: https://github.com/nocnystroz/deploy-quality-lab/blob/main/PRIVACY.md
-- Data usage — kategorie: nie zaznaczaj żadnej, jeśli definicja w formularzu nadal dotyczy danych wysyłanych poza urządzenie (przeczytaj ją przed zaznaczeniem).
-- Trzy oświadczenia (certifications): zaznacz wszystkie.
 
 ### Instrukcja dla recenzenta — PL (do wglądu; w formularzu użyj angielskiej)
 Konto nie jest potrzebne. Otwórz panel boczny, zaakceptuj informację, wpisz https://example.com, ustaw 3 runy i uruchom test. Potem w zakładce Smoke uruchom domyślny scenariusz.
@@ -125,4 +196,4 @@ Konto nie jest potrzebne. Otwórz panel boczny, zaakceptuj informację, wpisz ht
 - [x] ikony 16/32/48/128
 - [x] film, grafiki, kafle
 - [ ] test w zwykłym Chrome z prawdziwym panelem bocznym
-- [ ] paczka: `release/deploy-quality-lab-<wersja>.zip`
+- [x] paczka: `release/deploy-quality-lab-0.1.0.76.zip`

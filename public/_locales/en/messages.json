@@ -1,8 +1,8 @@
 {
   "appName": {
-    "message": "Deploy Quality Lab"
+    "message": "Deploy Quality Lab – Multi-Run Website Speed Test & Core Web Vitals"
   },
   "appDescription": {
-    "message": "Check your deploy broke nothing: speed, Core Web Vitals, smoke and SEO tests, before and after. All local in Chrome."
+    "message": "Not a one-shot score: repeated runs (median, P75), Core Web Vitals, smoke and SEO tests, before and after your deploy."
   }
 }

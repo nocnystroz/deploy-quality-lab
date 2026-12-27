@@ -1,6 +1,8 @@
 /// <reference types="vite/client" />
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { otherExtensions } from "../shared/other-extensions";
+import { bugReportUrl, contactUrl } from "../shared/feedback-link";
 import { db } from "../shared/db";
 import { newProfile } from "../shared/defaults";
 import {
@@ -2198,6 +2200,24 @@ function App() {
         >
           ☕ {t.coffee}
         </a>
+        <span className="feedback-links">
+          <a href={bugReportUrl(lang, chrome.runtime.getManifest().version, navigator.userAgent)} target="_blank" rel="noopener noreferrer"
+            title={lang === "pl" ? "Otwiera zgłoszenie na GitHubie z wypełnioną wersją i przeglądarką (wymaga konta GitHub)." : "Opens a GitHub issue prefilled with the version and browser (GitHub account required)."}>
+            {lang === "pl" ? "Zgłoś błąd" : "Report a bug"}
+          </a>
+          <a href={contactUrl(lang)} target="_blank" rel="noopener noreferrer"
+            title={lang === "pl" ? "Formularz kontaktowy na ion301.com — bez konta." : "Contact form on ion301.com — no account needed."}>
+            {lang === "pl" ? "Napisz do autora" : "Contact the author"}
+          </a>
+        </span>
+        <div className="other-extensions">
+          <small>{lang === "pl" ? "Moje inne wtyczki" : "My other extensions"}</small>
+          {otherExtensions(lang).map((extension) => (
+            <a key={extension.name} href={extension.url} target="_blank" rel="noopener noreferrer">
+              <b>{extension.name}</b> — {extension.about}
+            </a>
+          ))}
+        </div>
         <a className="brand-link" href="https://ion301.com" target="_blank" rel="noopener noreferrer">
           <picture>
             <source srcSet={logoOnDark} media="(prefers-color-scheme: dark)" />

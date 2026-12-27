@@ -1,8 +1,8 @@
 {
   "appName": {
-    "message": "Deploy Quality Lab"
+    "message": "Deploy Quality Lab – Test szybkości strony z wielu prób, Core Web Vitals"
   },
   "appDescription": {
-    "message": "Sprawdź, czy wdrożenie nic nie zepsuło: szybkość, Core Web Vitals, smoke testy i SEO przed i po. Lokalnie w Chrome."
+    "message": "Nie jeden strzał: szybkość z wielu prób (mediana, P75), Core Web Vitals, smoke testy i SEO przed i po wdrożeniu."
   }
 }
