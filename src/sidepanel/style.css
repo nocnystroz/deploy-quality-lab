@@ -269,6 +269,14 @@ footer .brand-link img { height: 15px; width: auto; opacity: 0.9; }
 @media (max-width: 400px) { .grid { grid-template-columns: 1fr; } .app-title small { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 
+/* --- prośba o ocenę: pasek przyklejony do dołu, nie zasłania treści na stałe --- */
+.review-bar { position: sticky; bottom: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; padding: 7px 10px; font-size: 12px; background: var(--card); border-top: 1px solid var(--border-strong); }
+.review-bar span { color: var(--muted); }
+.review-bar a { font-weight: 600; text-decoration: none; }
+.review-bar a:hover { text-decoration: underline; }
+.review-bar button { padding: 2px 6px; color: var(--muted); background: none; border: 0; cursor: pointer; }
+main:has(.review-bar) .toasts { bottom: 52px; }
+
 /* Combined before/after result */
 .verdict-result { display: grid; gap: 3px; margin: 8px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-sm); overflow-wrap: anywhere; }
 .verdict-pass { background: var(--ok-bg); color: var(--ok); }

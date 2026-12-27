@@ -42,6 +42,8 @@ import type {
 import logoOnDark from "../../assets/ion301-logo-dark-bg.svg";
 import logoOnLight from "../../assets/ion301-logo-light-bg.svg";
 import { copy, type Language } from "./i18n";
+import { RateLink, ReviewBar } from "./review-prompt";
+import { reportFailure, reportSuccess } from "../shared/review-prompt";
 import { SmokePanelV2 } from "./smoke-panel-v2";
 import { Waterfall } from "./waterfall";
 import { counted } from "../shared/plural";
@@ -1918,7 +1920,9 @@ function App() {
                           try {
                             await navigator.clipboard.writeText(report);
                             setCopiedId(item.id);
+                            reportSuccess();
                           } catch {
+                            reportFailure();
                             download(report, `${item.label.replace(/[\\/:*?"<>|]+/g, "-")}.md`, "text/markdown");
                           }
                         }}
@@ -2203,8 +2207,9 @@ function App() {
         <span className="feedback-links">
           <a href={bugReportUrl(lang, chrome.runtime.getManifest().version, navigator.userAgent)} target="_blank" rel="noopener noreferrer"
             title={lang === "pl" ? "Otwiera zgłoszenie na GitHubie z wypełnioną wersją i przeglądarką (wymaga konta GitHub)." : "Opens a GitHub issue prefilled with the version and browser (GitHub account required)."}>
-            {lang === "pl" ? "Zgłoś błąd" : "Report a bug"}
+            {t.reportBug}
           </a>
+          <RateLink lang={lang} />
           <a href={contactUrl(lang)} target="_blank" rel="noopener noreferrer"
             title={lang === "pl" ? "Formularz kontaktowy na ion301.com — bez konta." : "Contact form on ion301.com — no account needed."}>
             {lang === "pl" ? "Napisz do autora" : "Contact the author"}
@@ -2226,6 +2231,7 @@ function App() {
         </a>
         <small>v{chrome.runtime.getManifest().version} · local only</small>
       </footer>
+      <ReviewBar lang={lang} />
       <Toasts lang={lang} />
     </main>
   );

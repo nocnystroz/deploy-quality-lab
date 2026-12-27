@@ -1,6 +1,7 @@
 /** In-panel replacements for alert()/confirm() and the running-job progress. */
 import { useEffect, useRef, useState } from "react";
 import type { JobView } from "../shared/job";
+import { reportFailure } from "../shared/review-prompt";
 import type { Language } from "./i18n";
 
 export interface ToastOptions {
@@ -19,7 +20,10 @@ const publish = (items: Toast[]) => {
   toasts = items.slice(-3);
   listeners.forEach(listener => listener(toasts));
 };
-export const toast = (message: string, options: ToastOptions = {}) => publish([...toasts, { ...options, message, id: ++nextId }]);
+export const toast = (message: string, options: ToastOptions = {}) => {
+  if (options.tone === "error") reportFailure();
+  publish([...toasts, { ...options, message, id: ++nextId }]);
+};
 const dismiss = (id: number) => publish(toasts.filter(item => item.id !== id));
 
 const DB_CHANGED = "dql-db-changed";

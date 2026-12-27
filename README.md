@@ -23,6 +23,7 @@
 - **Before → deploy → after** — an "after" series takes the newest compatible "before" series, can run a smoke suite afterwards and shows one combined result: PASS, WARNING (regression beyond noise), FAIL (threshold or smoke; the regression % threshold counts only when the difference also exceeds the noise) or INCOMPLETE.
 - **Ticket report** — verdict, deltas and test conditions copied as Markdown.
 - **History and export** — filter, compare and export series to CSV, XLSX, HTML with charts and PDF; configurable retention.
+- **Rating prompt** — a small dismissible bar after a successful export or copy, only after 7 days and 5 days of use.
 - **English and Polish UI.**
 
 ### Screenshots
@@ -88,6 +89,7 @@ No login automation — never put passwords or production data in suites. Measur
 - **Przed → deploy → po** — seria „po” bierze najnowszą zgodną serię „przed”, może następnie uruchomić suite smoke i pokazuje jeden łączny wynik: OK, UWAGA (regresja większa niż szum), BŁĄD (próg lub smoke; próg regresji % liczy się tylko, gdy różnica przekracza też szum) albo NIEPEŁNY.
 - **Raport do ticketu** — werdykt, delty i warunki testu kopiowane jako Markdown.
 - **Historia i eksport** — filtrowanie, porównywanie i eksport serii do CSV, XLSX, HTML z wykresami i PDF; konfigurowalna retencja.
+- **Prośba o ocenę** — mały pasek do zamknięcia po udanym eksporcie lub kopiowaniu, dopiero po 7 dniach i 5 dniach używania.
 - **Interfejs po polsku i angielsku.**
 
 ### Zrzuty ekranu

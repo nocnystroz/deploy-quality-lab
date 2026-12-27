@@ -1,3 +1,4 @@
+import { reportFailure, reportSuccess } from './review-prompt';
 import type { Artifact, Series } from './types';
 import { strToU8, zipSync } from 'fflate';
 import { pageResults, measurementContextKey, isPartialSeries, seriesMetricsVersion } from './statistics';
@@ -93,9 +94,27 @@ export function reportHtml(series: Series, reference?: Series): string {
   return `<!doctype html><meta charset="utf-8"><title>Deploy Speed Tester – ${safe.label}</title><style>body{font:15px system-ui;margin:32px;color:#18212f}table{border-collapse:collapse;margin:16px 0}th,td{padding:8px 12px;border:1px solid #d8dee9;text-align:left}.bad{color:#b42318}pre{background:#f4f6f8;padding:12px;overflow:auto}</style><h1>${safe.profileName}: ${safe.label}</h1><p>${safe.createdAt}</p><p class="${safe.failures.length || partial ? 'bad' : ''}">${safe.failures.length ? safe.failures.join('; ') : partial ? 'Seria częściowa lub nieudana.' : 'Wszystkie progi spełnione.'}</p><table><thead><tr><th>Metryka</th><th>Seria</th><th>Referencja</th></tr></thead><tbody>${rows}</tbody></table><h2>Runy według URL</h2><table><thead><tr><th>URL</th><th>Udane runy</th><th>Total time (ms)</th></tr></thead><tbody>${byUrl}</tbody></table><p>Wersja metryk: ${seriesMetricsVersion(series)}</p><h2>Konfiguracja serii</h2><pre>${esc(JSON.stringify(series.profileSnapshot, null, 2))}</pre>`;
 }
 
+/** Sukces dopiero po zapisaniu pliku — start pobierania nie oznacza, że użytkownik go nie anuluje. */
+function watchDownload(id: number): void {
+  const listener = (delta: chrome.downloads.DownloadDelta) => {
+    const state = delta.id === id ? delta.state?.current : undefined;
+    if (state !== 'complete' && state !== 'interrupted') return;
+    chrome.downloads.onChanged.removeListener(listener);
+    if (state === 'complete') reportSuccess();
+    else if (delta.error?.current !== 'USER_CANCELED') reportFailure();
+  };
+  chrome.downloads.onChanged.addListener(listener);
+}
+
 export function download(content: BlobPart, filename: string, type: string): void {
   const url = URL.createObjectURL(new Blob([content], { type }));
-  chrome.downloads.download({ url, filename, saveAs: true }, () => setTimeout(() => URL.revokeObjectURL(url), 60_000));
+  chrome.downloads.download({ url, filename, saveAs: true }, id => {
+    const error = chrome.runtime.lastError?.message;
+    if (id === undefined) {
+      if (!/cancel/i.test(error ?? '')) reportFailure();
+    } else watchDownload(id);
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  });
 }
 
 /** Artifacts of one URL (or the first match): measured median run first, then the diagnostic run. */
