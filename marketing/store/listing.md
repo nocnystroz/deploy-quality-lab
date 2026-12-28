@@ -26,7 +26,7 @@ EN: Not a one-shot score: repeated runs (median, P75), Core Web Vitals, smoke an
 Deploy Quality Lab porównuje stronę przed wdrożeniem i po nim: szybkość, działanie i SEO. Bez serwera, bez konta i bez dodatkowych programów.
 
 ⚡ WYDAJNOŚĆ
-✔ Total, TTFB, DOMContentLoaded, Load, FCP, LCP, CLS, INP i transfer
+✔ Czas odpowiedzi serwera, czas ładowania i Core Web Vitals
 ✔ Wiele prób i adresów, P50/P75/P90
 ✔ Ograniczanie CPU i sieci, widok mobilny
 ✔ Werdykt: regresja 🔴, bez zmian ⚪ lub poprawa 🟢, z uwzględnieniem szumu pomiaru
@@ -44,7 +44,7 @@ Deploy Quality Lab porównuje stronę przed wdrożeniem i po nim: szybkość, dz
 📊 HISTORIA I RAPORTY
 ✔ Przepływ „przed → po” z jednym wynikiem
 ✔ Trendy i waterfall
-✔ Eksport: CSV, XLSX, PDF, HTML, HAR i trace
+✔ Raporty do arkusza lub dokumentu oraz pliki diagnostyczne
 ✔ Raport w Markdown do zgłoszenia
 ✔ Opcjonalny harmonogram (działa, gdy przeglądarka jest uruchomiona)
 
@@ -68,7 +68,7 @@ Wyniki zostają w Twojej przeglądarce.
 Deploy Quality Lab compares your site before and after a deploy: speed, behaviour and SEO. No server, no account, no extra software.
 
 ⚡ PERFORMANCE
-✔ Total, TTFB, DOMContentLoaded, Load, FCP, LCP, CLS, INP and transfer size
+✔ Server response time, load time and Core Web Vitals
 ✔ Multiple runs and URLs, P50/P75/P90
 ✔ CPU and network throttling, mobile viewport
 ✔ Verdict: regression 🔴, no change ⚪ or improvement 🟢, with measurement noise taken into account
@@ -86,7 +86,7 @@ Deploy Quality Lab compares your site before and after a deploy: speed, behaviou
 📊 HISTORY AND REPORTS
 ✔ "Before → after" flow with a single result
 ✔ Trends and waterfall
-✔ Export: CSV, XLSX, PDF, HTML, HAR and trace
+✔ Reports for spreadsheets or documents, plus diagnostic files
 ✔ Markdown report for your ticket
 ✔ Optional schedule (runs while the browser is open)
 
@@ -196,4 +196,4 @@ Konto nie jest potrzebne. Otwórz panel boczny, zaakceptuj informację, wpisz ht
 - [x] ikony 16/32/48/128
 - [x] film, grafiki, kafle
 - [ ] test w zwykłym Chrome z prawdziwym panelem bocznym
-- [x] paczka: `release/deploy-quality-lab-0.1.0.77.zip`
+- [x] paczka: `release/deploy-quality-lab-0.1.0.78.zip`
