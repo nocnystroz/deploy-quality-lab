@@ -19,6 +19,7 @@ import { SmokeTransfer } from "./smoke-transfer";
 import { diffLines, diffSmokeRuns, previousRun } from "../shared/smoke-diff";
 import { schedulePeriods } from "../shared/schedule";
 import { jobError, startJob, stopJob, useJob } from "./use-job";
+import { tr } from "../shared/i18n";
 
 const text = {
   pl: {
@@ -142,6 +143,159 @@ const text = {
     ignoreFailedRequests: "Failed requests (4xx/5xx)",
     errorHint: "Checked: finding such an error fails the scenario.",
   },
+  de: {
+    suite: "Smoke-Suite",
+    base: "Basisadresse",
+    blocked: "Blockierte Ressourcen",
+    save: "Suite speichern",
+    fresh: "Neue Suite",
+    checks: "Szenarien",
+    add: "+ Szenario hinzufügen",
+    run: "Smoke-Tests starten",
+    running: "Tests laufen…",
+    saved: "Gespeicherte Suites",
+    history: "Verlauf",
+    name: "Szenarioname",
+    path: "Pfad / URL",
+    status: "Status",
+    visible: "Sichtbarer Text",
+    selector: "CSS-Selektor",
+    actions: "Aktionen nach dem Laden",
+    optional: "Optional",
+    clear: "Verlauf löschen",
+    errorChecks: "Fehler, die das Szenario scheitern lassen",
+    local: "lokale Tests im Browser",
+    removeCase: "Szenario entfernen",
+    removeSuite: "Gespeicherte Suite entfernen",
+    suiteHint: "Lokaler Name der Suite, z. B. „Pre-Prod – kritische Pfade“.",
+    baseHint: "Vollständige Basisadresse mit https://, z. B. https://test.example.com; die Szenariopfade werden angehängt.",
+    blockedHint: "Ein URL-Muster pro Zeile, z. B. *://www.googletagmanager.com/*. Blockiere nur für das Szenario unwichtige Ressourcen.",
+    nameHint: "Name im Verlauf, z. B. „Login“ oder „Warenkorb“.",
+    pathHint: "Pfad relativ zur Basisadresse, z. B. /warenkorb, oder vollständige URL, z. B. https://test.example.com/warenkorb.",
+    statusHint: "Erwarteter HTTP-Status, z. B. 200. Ein 3xx-Code (z. B. 301) prüft die erste Weiterleitungsantwort, andere die endgültige Antwort.",
+    visibleHint: "Exakter Text, der nach den Aktionen sichtbar sein muss, z. B. „Danke für deine Bestellung“. Leer lassen deaktiviert die Prüfung.",
+    selectorHint: "CSS-Selektor, der existieren muss, z. B. main, #root oder [data-testid=\"checkout\"]. Leer lassen deaktiviert die Prüfung.",
+    clickHint: "CSS-Selektor des anzuklickenden Elements, z. B. button#cookie-accept.",
+    waitHint: "Wartezeit nach dem Laden in ms; 500 wartet eine halbe Sekunde. Erlaubt ist ≥ 0.",
+    scrollXHint: "Horizontale Zielposition in px; meist 0.",
+    scrollYHint: "Vertikale Zielposition in px; 500 scrollt 500 px von oben.",
+    presets: "Framework-Vorlagen",
+    nextPreset: "+ Next.js",
+    reactPreset: "+ React",
+    detected: "Erkannt",
+    unknown: "kein Framework erkannt",
+    timeout: "Timeout (ms)",
+    timeoutHint: "Maximale Wartezeit auf ein klickbares Element in ms, z. B. 3000. Bei 0 erfolgt genau ein sofortiger Versuch.",
+    removeAction: "Aktion entfernen",
+    location: "Weiterleitungsziel",
+    locationHint: "Erwartete Location-Adresse, z. B. /neue-seite. Leer lassen prüft nur den Status.",
+    ignoreJsErrors: "JS-Fehler",
+    ignoreConsoleErrors: "Konsolenfehler",
+    ignoreFailedRequests: "Fehlgeschlagene Anfragen (4xx/5xx)",
+    errorHint: "Aktiviert: Ein solcher Fehler lässt das Szenario scheitern.",
+  },
+  fr: {
+    suite: "Suite smoke",
+    base: "URL de base",
+    blocked: "Ressources bloquées",
+    save: "Enregistrer la suite",
+    fresh: "Nouvelle suite",
+    checks: "Scénarios",
+    add: "+ Ajouter un scénario",
+    run: "Lancer les tests smoke",
+    running: "Tests en cours…",
+    saved: "Suites enregistrées",
+    history: "Historique",
+    name: "Nom du scénario",
+    path: "Chemin / URL",
+    status: "Statut",
+    visible: "Texte visible",
+    selector: "Sélecteur CSS",
+    actions: "Actions après le chargement",
+    optional: "Facultatif",
+    clear: "Effacer l’historique",
+    errorChecks: "Erreurs qui font échouer le scénario",
+    local: "tests locaux dans le navigateur",
+    removeCase: "Supprimer le scénario",
+    removeSuite: "Supprimer la suite enregistrée",
+    suiteHint: "Nom local de la suite, p. ex. « Pré-prod — parcours critiques ».",
+    baseHint: "URL de base complète avec https://, p. ex. https://test.example.com ; les chemins des scénarios y sont ajoutés.",
+    blockedHint: "Un motif d’URL par ligne, p. ex. *://www.googletagmanager.com/*. Ne bloquez que les ressources sans importance pour le scénario.",
+    nameHint: "Nom affiché dans l’historique, p. ex. « Connexion » ou « Panier ».",
+    pathHint: "Chemin relatif à l’URL de base, p. ex. /panier, ou URL complète, p. ex. https://test.example.com/panier.",
+    statusHint: "Statut HTTP attendu, p. ex. 200. Un code 3xx (p. ex. 301) teste la première réponse de redirection ; les autres, la réponse finale.",
+    visibleHint: "Texte exact qui doit être visible après les actions, p. ex. « Merci pour votre commande ». Vide : contrôle désactivé.",
+    selectorHint: "Sélecteur CSS qui doit exister, p. ex. main, #root ou [data-testid=\"checkout\"]. Vide : contrôle désactivé.",
+    clickHint: "Sélecteur CSS de l’élément à cliquer, p. ex. button#cookie-accept.",
+    waitHint: "Attente après le chargement en ms ; 500 attend une demi-seconde. Valeur autorisée : ≥ 0.",
+    scrollXHint: "Position horizontale visée en px ; généralement 0.",
+    scrollYHint: "Position verticale visée en px ; 500 fait défiler de 500 px depuis le haut.",
+    presets: "Préréglages de frameworks",
+    nextPreset: "+ Next.js",
+    reactPreset: "+ React",
+    detected: "Détecté",
+    unknown: "aucun framework détecté",
+    timeout: "Timeout (ms)",
+    timeoutHint: "Attente maximale d’un élément cliquable en ms, p. ex. 3000. La valeur 0 fait une seule tentative immédiate.",
+    removeAction: "Supprimer l’action",
+    location: "Cible de la redirection",
+    locationHint: "Adresse Location attendue, p. ex. /nouvelle-page. Vide : seul le statut est testé.",
+    ignoreJsErrors: "Erreurs JS",
+    ignoreConsoleErrors: "Erreurs de console",
+    ignoreFailedRequests: "Requêtes échouées (4xx/5xx)",
+    errorHint: "Coché : une telle erreur fait échouer le scénario.",
+  },
+  es: {
+    suite: "Suite smoke",
+    base: "URL base",
+    blocked: "Recursos bloqueados",
+    save: "Guardar suite",
+    fresh: "Nueva suite",
+    checks: "Escenarios",
+    add: "+ Añadir escenario",
+    run: "Ejecutar pruebas smoke",
+    running: "Pruebas en curso…",
+    saved: "Suites guardadas",
+    history: "Historial",
+    name: "Nombre del escenario",
+    path: "Ruta / URL",
+    status: "Estado",
+    visible: "Texto visible",
+    selector: "Selector CSS",
+    actions: "Acciones tras la carga",
+    optional: "Opcional",
+    clear: "Borrar historial",
+    errorChecks: "Errores que hacen fallar el escenario",
+    local: "pruebas locales en el navegador",
+    removeCase: "Quitar escenario",
+    removeSuite: "Quitar suite guardada",
+    suiteHint: "Nombre local de la suite, p. ej. «Preproducción: rutas críticas».",
+    baseHint: "URL base completa con https://, p. ej. https://test.example.com; las rutas de los escenarios se añaden a ella.",
+    blockedHint: "Un patrón de URL por línea, p. ej. *://www.googletagmanager.com/*. Bloquea solo recursos irrelevantes para el escenario.",
+    nameHint: "Nombre en el historial, p. ej. «Inicio de sesión» o «Carrito».",
+    pathHint: "Ruta relativa a la URL base, p. ej. /carrito, o URL completa, p. ej. https://test.example.com/carrito.",
+    statusHint: "Estado HTTP esperado, p. ej. 200. Un código 3xx (p. ej. 301) comprueba la primera respuesta de redirección; los demás, la respuesta final.",
+    visibleHint: "Texto exacto que debe verse tras las acciones, p. ej. «Gracias por tu pedido». Vacío: comprobación desactivada.",
+    selectorHint: "Selector CSS que debe existir, p. ej. main, #root o [data-testid=\"checkout\"]. Vacío: comprobación desactivada.",
+    clickHint: "Selector CSS del elemento en el que hacer clic, p. ej. button#cookie-accept.",
+    waitHint: "Espera tras la carga en ms; 500 espera medio segundo. Valor permitido ≥ 0.",
+    scrollXHint: "Posición horizontal de destino en px; normalmente 0.",
+    scrollYHint: "Posición vertical de destino en px; 500 desplaza 500 px desde arriba.",
+    presets: "Ajustes para frameworks",
+    nextPreset: "+ Next.js",
+    reactPreset: "+ React",
+    detected: "Detectado",
+    unknown: "no se detectó ningún framework",
+    timeout: "Timeout (ms)",
+    timeoutHint: "Espera máxima de un elemento clicable en ms, p. ej. 3000. Con 0 se hace un único intento inmediato.",
+    removeAction: "Quitar acción",
+    location: "Destino de la redirección",
+    locationHint: "Dirección Location esperada, p. ej. /pagina-nueva. Vacío: solo se comprueba el estado.",
+    ignoreJsErrors: "Errores de JS",
+    ignoreConsoleErrors: "Errores de consola",
+    ignoreFailedRequests: "Solicitudes fallidas (4xx/5xx)",
+    errorHint: "Marcado: detectar ese error hace fallar el escenario.",
+  },
 };
 type Copy = typeof text.pl;
 
@@ -177,6 +331,57 @@ const seoCopy: Record<Language, Record<SeoCheck, string>> = {
     hreflangReciprocal: "Reciprocal hreflangs",
     titleLength: "Title length",
     metaDescriptionLength: "Description length",
+    robotsTxt: "robots.txt",
+    sitemapXml: "sitemap.xml",
+  },
+  de: {
+    title: "Meta-Titel",
+    metaDescription: "Meta Description",
+    canonical: "Canonical",
+    hreflang: "Hreflang",
+    robots: "Meta robots",
+    htmlLang: "HTML-Attribut lang",
+    h1: "Genau eine H1",
+    indexable: "Kein noindex / nofollow",
+    canonicalSelf: "Canonical = aktuelle URL",
+    hreflangXDefault: "Hreflang x-default",
+    hreflangReciprocal: "Gegenseitige Hreflangs",
+    titleLength: "Titellänge",
+    metaDescriptionLength: "Description-Länge",
+    robotsTxt: "robots.txt",
+    sitemapXml: "sitemap.xml",
+  },
+  fr: {
+    title: "Meta title",
+    metaDescription: "Meta description",
+    canonical: "Canonical",
+    hreflang: "Hreflang",
+    robots: "Meta robots",
+    htmlLang: "Attribut HTML lang",
+    h1: "Exactement un H1",
+    indexable: "Sans noindex / nofollow",
+    canonicalSelf: "Canonical = URL actuelle",
+    hreflangXDefault: "Hreflang x-default",
+    hreflangReciprocal: "Hreflangs réciproques",
+    titleLength: "Longueur du title",
+    metaDescriptionLength: "Longueur de la description",
+    robotsTxt: "robots.txt",
+    sitemapXml: "sitemap.xml",
+  },
+  es: {
+    title: "Meta title",
+    metaDescription: "Meta description",
+    canonical: "Canonical",
+    hreflang: "Hreflang",
+    robots: "Meta robots",
+    htmlLang: "Atributo lang de HTML",
+    h1: "Exactamente un H1",
+    indexable: "Sin noindex / nofollow",
+    canonicalSelf: "Canonical = URL actual",
+    hreflangXDefault: "Hreflang x-default",
+    hreflangReciprocal: "Hreflangs recíprocos",
+    titleLength: "Longitud del title",
+    metaDescriptionLength: "Longitud de la description",
     robotsTxt: "robots.txt",
     sitemapXml: "sitemap.xml",
   },
@@ -447,20 +652,16 @@ function Card({
       </details>
       <details>
         <summary>
-          {lang === "pl"
-            ? `Własne testy tekstu (${textChecks.length})`
-            : `Custom text checks (${textChecks.length})`}
+          {tr(lang, { en: `Custom text checks (${textChecks.length})`, pl: `Własne testy tekstu (${textChecks.length})`, de: `Eigene Textprüfungen (${textChecks.length})`, fr: `Contrôles de texte personnalisés (${textChecks.length})`, es: `Comprobaciones de texto propias (${textChecks.length})` })}
         </summary>
         <p className="seo-hint">
-          {lang === "pl"
-            ? "Pobierz tekst CSS/XPath albo dopasowanie RegExp i sprawdź jego długość. Dla CSS/XPath podaj atrybut (np. content), aby testować wartość atrybutu zamiast tekstu."
-            : "Extract CSS/XPath text or a RegExp match and check its length. For CSS/XPath, enter an attribute (e.g. content) to test it instead of element text."}
+          {tr(lang, { en: "Extract CSS/XPath text or a RegExp match and check its length. For CSS/XPath, enter an attribute (e.g. content) to test it instead of element text.", pl: "Pobierz tekst CSS/XPath albo dopasowanie RegExp i sprawdź jego długość. Dla CSS/XPath podaj atrybut (np. content), aby testować wartość atrybutu zamiast tekstu.", de: "Extrahiert Text per CSS/XPath oder einen RegExp-Treffer und prüft die Länge. Bei CSS/XPath kann statt des Elementtexts ein Attribut (z. B. content) geprüft werden.", fr: "Extrait un texte CSS/XPath ou une correspondance RegExp et vérifie sa longueur. En CSS/XPath, indiquez un attribut (p. ex. content) pour le tester à la place du texte.", es: "Extrae texto con CSS/XPath o una coincidencia RegExp y comprueba su longitud. Con CSS/XPath puedes indicar un atributo (p. ej. content) en lugar del texto." })}
         </p>
         {textChecks.map((check, index) => (
           <div className="smoke-card text-check" key={check.id}>
             <div className="smoke-fields">
               <label>
-                {lang === "pl" ? "Nazwa" : "Name"}
+                {tr(lang, { en: "Name", pl: "Nazwa", de: "Name", fr: "Nom", es: "Nombre" })}
                 <input
                   value={check.name}
                   onChange={(event) =>
@@ -469,7 +670,7 @@ function Card({
                 />
               </label>
               <label>
-                {lang === "pl" ? "Źródło" : "Source"}
+                {tr(lang, { en: "Source", pl: "Źródło", de: "Quelle", fr: "Source", es: "Fuente" })}
                 <select
                   value={check.source}
                   onChange={(event) =>
@@ -484,9 +685,7 @@ function Card({
                 </select>
               </label>
               <label>
-                {lang === "pl"
-                  ? "Selektor / XPath / RegExp"
-                  : "Selector / XPath / RegExp"}
+                {tr(lang, { en: "Selector / XPath / RegExp", pl: "Selektor / XPath / RegExp", de: "Selektor / XPath / RegExp", fr: "Sélecteur / XPath / RegExp", es: "Selector / XPath / RegExp" })}
                 <input
                   value={check.query}
                   onChange={(event) =>
@@ -495,9 +694,7 @@ function Card({
                 />
               </label>
               <label>
-                {lang === "pl"
-                  ? "Atrybut (opcjonalnie)"
-                  : "Attribute (optional)"}
+                {tr(lang, { en: "Attribute (optional)", pl: "Atrybut (opcjonalnie)", de: "Attribut (optional)", fr: "Attribut (facultatif)", es: "Atributo (opcional)" })}
                 <input
                   disabled={check.source === "regex"}
                   placeholder="content"
@@ -510,7 +707,7 @@ function Card({
                 />
               </label>
               <label>
-                {lang === "pl" ? "Min. długość" : "Min. length"}
+                {tr(lang, { en: "Min. length", pl: "Min. długość", de: "Min. Länge", fr: "Longueur min.", es: "Longitud mín." })}
                 <input
                   type="number"
                   min="0"
@@ -526,7 +723,7 @@ function Card({
                 />
               </label>
               <label>
-                {lang === "pl" ? "Maks. długość" : "Max. length"}
+                {tr(lang, { en: "Max. length", pl: "Maks. długość", de: "Max. Länge", fr: "Longueur max.", es: "Longitud máx." })}
                 <input
                   type="number"
                   min="0"
@@ -543,7 +740,7 @@ function Card({
               </label>
             </div>
             <button
-              title={lang === "pl" ? "Usuń test tekstu" : "Remove text check"}
+              title={tr(lang, { en: "Remove text check", pl: "Usuń test tekstu", de: "Textprüfung entfernen", fr: "Retirer le contrôle de texte", es: "Quitar comprobación de texto" })}
               onClick={() =>
                 update({
                   textChecks: textChecks.filter(
@@ -581,9 +778,7 @@ function Card({
       </details>
       <details>
         <summary>
-          {lang === "pl"
-            ? `SEO (${item.seoChecks?.length ?? 0})`
-            : `SEO (${item.seoChecks?.length ?? 0})`}
+          {tr(lang, { en: `SEO (${item.seoChecks?.length ?? 0})`, pl: `SEO (${item.seoChecks?.length ?? 0})`, de: `SEO (${item.seoChecks?.length ?? 0})`, fr: `SEO (${item.seoChecks?.length ?? 0})`, es: `SEO (${item.seoChecks?.length ?? 0})` })}
         </summary>
         <div className="metric-options seo-options">
           {seoChecks.map((check) => (
@@ -612,7 +807,7 @@ function Card({
 
 export function SmokePanelV2({ lang }: { lang: Language }) {
   const t = text[lang];
-  const [suite, setSuite] = useState(newSmokeSuite());
+  const [suite, setSuite] = useState(newSmokeSuite(lang));
   const [suites, setSuites] = useState<SmokeSuite[]>([]);
   const [runs, setRuns] = useState<SmokeRun[]>([]);
   const [submitted, setSubmitted] = useState(false);
@@ -656,13 +851,13 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
     };
     if (periodMinutes && validateSmokeSuite(next).length) {
       setSubmitted(true);
-      setRunError(lang === "pl" ? "Harmonogram niezapisany — popraw oznaczone pola." : "Schedule not saved — fix the marked fields.");
+      setRunError(tr(lang, { en: "Schedule not saved — fix the marked fields.", pl: "Harmonogram niezapisany — popraw oznaczone pola.", de: "Zeitplan nicht gespeichert – korrigiere die markierten Felder.", fr: "Planification non enregistrée — corrigez les champs signalés.", es: "Programación no guardada: corrige los campos marcados." }));
       return;
     }
     setRunError("");
     setSuite(next);
     await saveSuite(next);
-    toast(periodMinutes ? (lang === "pl" ? "Harmonogram zapisany." : "Schedule saved.") : (lang === "pl" ? "Harmonogram wyłączony." : "Schedule turned off."));
+    toast(periodMinutes ? (tr(lang, { en: "Schedule saved.", pl: "Harmonogram zapisany.", de: "Zeitplan gespeichert.", fr: "Planification enregistrée.", es: "Programación guardada." })) : (tr(lang, { en: "Schedule turned off.", pl: "Harmonogram wyłączony.", de: "Zeitplan deaktiviert.", fr: "Planification désactivée.", es: "Programación desactivada." })));
   };
   const patch = (value: Partial<SmokeSuite>) =>
     setSuite((current) => ({
@@ -719,7 +914,7 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
     setSubmitted(true);
     setRunError("");
     if (validateSmokeSuite(suite).length) {
-      setRunError(lang === "pl" ? "Popraw pola oznaczone powyżej." : "Fix the fields marked above.");
+      setRunError(tr(lang, { en: "Fix the fields marked above.", pl: "Popraw pola oznaczone powyżej.", de: "Korrigiere die oben markierten Felder.", fr: "Corrigez les champs signalés ci-dessus.", es: "Corrige los campos marcados arriba." }));
       return;
     }
     const response = await startJob({ type: "smoke", suite, trigger: "manual", lang });
@@ -767,42 +962,38 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
         <button
           onClick={async () => {
             await saveSuite(suite);
-            toast(lang === "pl" ? "Suite zapisany." : "Suite saved.");
+            toast(tr(lang, { en: "Suite saved.", pl: "Suite zapisany.", de: "Suite gespeichert.", fr: "Suite enregistrée.", es: "Suite guardada." }));
           }}
         >
           {t.save}
         </button>
-        <button onClick={() => setSuite(newSmokeSuite())}>{t.fresh}</button>
+        <button onClick={() => setSuite(newSmokeSuite(lang))}>{t.fresh}</button>
       </div>
       <SmokeTransfer suite={suite} onImport={setSuite} lang={lang} />
       <fieldset className="schedule">
-      <legend>{lang === "pl" ? "Harmonogram" : "Schedule"}</legend>
+      <legend>{tr(lang, { en: "Schedule", pl: "Harmonogram", de: "Zeitplan", fr: "Planification", es: "Programación" })}</legend>
       <label>
-        {lang === "pl" ? "Uruchamiaj w tle" : "Run in the background"}
+        {tr(lang, { en: "Run in the background", pl: "Uruchamiaj w tle", de: "Im Hintergrund ausführen", fr: "Exécuter en arrière-plan", es: "Ejecutar en segundo plano" })}
         <select
-          title={lang === "pl" ? "Częstotliwość testów w tle dla zapisanego suite’a." : "How often the saved suite runs in the background."}
+          title={tr(lang, { en: "How often the saved suite runs in the background.", pl: "Częstotliwość testów w tle dla zapisanego suite’a.", de: "Wie oft die gespeicherte Suite im Hintergrund läuft.", fr: "Fréquence d’exécution en arrière-plan de la suite enregistrée.", es: "Frecuencia con la que se ejecuta la suite guardada en segundo plano." })}
           value={suite.schedule?.periodMinutes ?? 0}
           onChange={(event) => void setSchedule(Number(event.target.value))}
         >
-          <option value={0}>{lang === "pl" ? "Wyłączony" : "Off"}</option>
+          <option value={0}>{tr(lang, { en: "Off", pl: "Wyłączony", de: "Aus", fr: "Désactivé", es: "Desactivado" })}</option>
           {schedulePeriods.map((minutes) => (
             <option key={minutes} value={minutes}>
-              {lang === "pl" ? "Co" : "Every"} {minutes < 60 ? `${minutes} min` : `${minutes / 60} h`}
+              {tr(lang, { en: "Every", pl: "Co", de: "Alle", fr: "Toutes les", es: "Cada" })} {minutes < 60 ? `${minutes} min` : `${minutes / 60} h`}
             </option>
           ))}
         </select>
       </label>
       <p className="seo-hint">
-        {lang === "pl"
-          ? "Zmiana zapisuje suite. Testy w tle działają tylko przy uruchomionym Chrome i korzystają z zapisanej wersji; po nieudanym przebiegu na ikonie pojawi się „!”."
-          : "Changing this saves the suite. Background runs need Chrome to be running and use the saved version; a failed run leaves “!” on the icon."}
+        {tr(lang, { en: "Changing this saves the suite. Background runs need Chrome to be running and use the saved version; a failed run leaves “!” on the icon.", pl: "Zmiana zapisuje suite. Testy w tle działają tylko przy uruchomionym Chrome i korzystają z zapisanej wersji; po nieudanym przebiegu na ikonie pojawi się „!”.", de: "Eine Änderung speichert die Suite. Hintergrundläufe benötigen ein laufendes Chrome und nutzen die gespeicherte Version; ein Fehlschlag hinterlässt „!“ am Symbol.", fr: "Modifier ce réglage enregistre la suite. Les exécutions en arrière-plan nécessitent Chrome ouvert et utilisent la version enregistrée ; un échec laisse « ! » sur l’icône.", es: "Al cambiarlo se guarda la suite. Las ejecuciones en segundo plano requieren Chrome abierto y usan la versión guardada; un fallo deja «!» en el icono." })}
       </p>
       </fieldset>
-      <h3>{lang === "pl" ? "Import testów SEO" : "Import SEO checks"}</h3>
+      <h3>{tr(lang, { en: "Import SEO checks", pl: "Import testów SEO", de: "SEO-Tests importieren", fr: "Importer des contrôles SEO", es: "Importar comprobaciones SEO" })}</h3>
       <p className="seo-hint">
-        {lang === "pl"
-          ? "Dodaj cały zestaw albo zaznaczone kontrole do wszystkich scenariuszy w tym suite."
-          : "Add the complete set or selected assertions to every scenario in this suite."}
+        {tr(lang, { en: "Add the complete set or selected assertions to every scenario in this suite.", pl: "Dodaj cały zestaw albo zaznaczone kontrole do wszystkich scenariuszy w tym suite.", de: "Füge das komplette Set oder ausgewählte Prüfungen allen Szenarien dieser Suite hinzu.", fr: "Ajoutez tout le jeu ou les vérifications choisies à chaque scénario de cette suite.", es: "Añade el conjunto completo o las comprobaciones elegidas a todos los escenarios de la suite." })}
       </p>
       {(selectedSeoChecks.includes("titleLength") ||
         selectedSeoChecks.includes("metaDescriptionLength")) && (
@@ -811,9 +1002,7 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
             Title min
             <input
               title={
-                lang === "pl"
-                  ? "Minimalna liczba znaków title dla testu długości."
-                  : "Minimum title character count for the length check."
+                tr(lang, { en: "Minimum title character count for the length check.", pl: "Minimalna liczba znaków title dla testu długości.", de: "Mindestzeichenzahl des Titels für die Längenprüfung.", fr: "Nombre minimal de caractères du titre.", es: "Número mínimo de caracteres del título." })
               }
               type="number"
               min="0"
@@ -827,9 +1016,7 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
             Title max
             <input
               title={
-                lang === "pl"
-                  ? "Maksymalna liczba znaków title dla testu długości."
-                  : "Maximum title character count for the length check."
+                tr(lang, { en: "Maximum title character count for the length check.", pl: "Maksymalna liczba znaków title dla testu długości.", de: "Höchstzeichenzahl des Titels für die Längenprüfung.", fr: "Nombre maximal de caractères du titre.", es: "Número máximo de caracteres del título." })
               }
               type="number"
               min="0"
@@ -843,9 +1030,7 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
             Description min
             <input
               title={
-                lang === "pl"
-                  ? "Minimalna liczba znaków meta description dla testu długości."
-                  : "Minimum meta description character count for the length check."
+                tr(lang, { en: "Minimum meta description character count for the length check.", pl: "Minimalna liczba znaków meta description dla testu długości.", de: "Mindestzeichenzahl der Meta Description für die Längenprüfung.", fr: "Nombre minimal de caractères de la meta description.", es: "Número mínimo de caracteres de la meta description." })
               }
               type="number"
               min="0"
@@ -862,9 +1047,7 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
             Description max
             <input
               title={
-                lang === "pl"
-                  ? "Maksymalna liczba znaków meta description dla testu długości."
-                  : "Maximum meta description character count for the length check."
+                tr(lang, { en: "Maximum meta description character count for the length check.", pl: "Maksymalna liczba znaków meta description dla testu długości.", de: "Höchstzeichenzahl der Meta Description für die Längenprüfung.", fr: "Nombre maximal de caractères de la meta description.", es: "Número máximo de caracteres de la meta description." })
               }
               type="number"
               min="0"
@@ -899,18 +1082,16 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
       </div>
       <div className="button-row">
         <button onClick={() => setSelectedSeoChecks([...seoChecks])}>
-          {lang === "pl" ? "Zaznacz wszystkie" : "Select all"}
+          {tr(lang, { en: "Select all", pl: "Zaznacz wszystkie", de: "Alle auswählen", fr: "Tout sélectionner", es: "Seleccionar todo" })}
         </button>
         <button onClick={() => setSelectedSeoChecks([])}>
-          {lang === "pl" ? "Odznacz wszystkie" : "Select none"}
+          {tr(lang, { en: "Select none", pl: "Odznacz wszystkie", de: "Auswahl aufheben", fr: "Tout désélectionner", es: "No seleccionar nada" })}
         </button>
         <button
           onClick={() => patch(applySeoChecks(suite, selectedSeoChecks))}
           disabled={!selectedSeoChecks.length}
         >
-          {lang === "pl"
-            ? "Dodaj zaznaczone do wszystkich scenariuszy"
-            : "Add selected to all scenarios"}
+          {tr(lang, { en: "Add selected to all scenarios", pl: "Dodaj zaznaczone do wszystkich scenariuszy", de: "Auswahl zu allen Szenarien hinzufügen", fr: "Ajouter la sélection à tous les scénarios", es: "Añadir selección a todos los escenarios" })}
         </button>
       </div>
       <FieldError message={errors.seo} />
@@ -937,7 +1118,7 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
             const suiteId = suite.id;
             void removeWithUndo(
               lang,
-              lang === "pl" ? `Usunięto scenariusz „${item.name}”.` : `Scenario “${item.name}” removed.`,
+              tr(lang, { en: `Scenario “${item.name}” removed.`, pl: `Usunięto scenariusz „${item.name}”.`, de: `Szenario „${item.name}“ entfernt.`, fr: `Scénario « ${item.name} » supprimé.`, es: `Escenario «${item.name}» eliminado.` }),
               async () => patch({ cases: suite.cases.filter((candidate) => candidate.id !== item.id) }),
               async () =>
                 setSuite((current) =>
@@ -956,8 +1137,8 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
           <JobProgress job={job} lang={lang} />
         ) : (
           <p className="run-note">
-            {lang === "pl" ? "Szacowany czas: ok." : "Estimated time: about"} {formatDuration(estimateMs({ type: "smoke", suite, trigger: "manual", lang }))}.{" "}
-            {lang === "pl" ? "Smoke działa w kartach w tle." : "Smoke runs in background tabs."}
+            {tr(lang, { en: "Estimated time: about", pl: "Szacowany czas: ok.", de: "Geschätzte Dauer: etwa", fr: "Durée estimée : environ", es: "Duración estimada: aprox." })} {formatDuration(estimateMs({ type: "smoke", suite, trigger: "manual", lang }))}.{" "}
+            {tr(lang, { en: "Smoke runs in background tabs.", pl: "Smoke działa w kartach w tle.", de: "Smoke läuft in Hintergrund-Tabs.", fr: "Les tests smoke s’exécutent dans des onglets en arrière-plan.", es: "Las pruebas smoke se ejecutan en pestañas en segundo plano." })}
           </p>
         )}
         <button
@@ -993,7 +1174,7 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
                 };
                 void removeWithUndo(
                   lang,
-                  lang === "pl" ? `Usunięto suite „${item.name}”.` : `Suite “${item.name}” deleted.`,
+                  tr(lang, { en: `Suite “${item.name}” deleted.`, pl: `Usunięto suite „${item.name}”.`, de: `Suite „${item.name}“ gelöscht.`, fr: `Suite « ${item.name} » supprimée.`, es: `Suite «${item.name}» eliminada.` }),
                   () => put(() => db.smokeSuites.delete(item.id)),
                   () => put(() => db.smokeSuites.put(item)),
                 );
@@ -1012,16 +1193,16 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
           <strong>
             {run.status === "passed" ? "✓" : "×"} {run.suiteName}
           </strong>
-          <small>{new Date(run.createdAt).toLocaleString(lang)} · {lang === "pl" ? "Udane przypadki" : "Passed cases"}: {run.results.filter(result => result.status === "passed").length}/{run.suiteSnapshot.cases.length} · {lang === "en" ? run.status : run.status === "passed" ? "zaliczony" : run.status === "failed" ? "błąd" : "zatrzymany"}{run.trigger === "schedule" ? (lang === "pl" ? " · z harmonogramu" : " · scheduled") : ""}</small>
+          <small>{new Date(run.createdAt).toLocaleString(lang)} · {tr(lang, { en: "Passed cases", pl: "Udane przypadki", de: "Bestandene Szenarien", fr: "Scénarios réussis", es: "Escenarios superados" })}: {run.results.filter(result => result.status === "passed").length}/{run.suiteSnapshot.cases.length} · {run.status === "passed" ? tr(lang, { en: "passed", pl: "zaliczony", de: "bestanden", fr: "réussi", es: "superado" }) : run.status === "failed" ? tr(lang, { en: "failed", pl: "błąd", de: "fehlgeschlagen", fr: "échec", es: "fallido" }) : tr(lang, { en: "stopped", pl: "zatrzymany", de: "gestoppt", fr: "arrêté", es: "detenido" })}{run.trigger === "schedule" ? (tr(lang, { en: " · scheduled", pl: " · z harmonogramu", de: " · geplant", fr: " · planifié", es: " · programada" })) : ""}</small>
           {previous && (
             <div className="smoke-diff">
-              <small>{lang === "pl" ? "Względem przebiegu z" : "Compared with the run of"} {new Date(previous.createdAt).toLocaleString(lang)}</small>
+              <small>{tr(lang, { en: "Compared with the run of", pl: "Względem przebiegu z", de: "Verglichen mit dem Lauf vom", fr: "Comparé à l’exécution du", es: "Comparado con la ejecución del" })} {new Date(previous.createdAt).toLocaleString(lang)}</small>
               {diffLines(diffSmokeRuns(previous, run), lang).map((line) => (
                 <small key={line}>{line}</small>
               ))}
             </div>
           )}
-          <div className="button-row"><button onClick={() => void removeWithUndo(lang, lang === "pl" ? `Usunięto przebieg „${run.suiteName}”.` : `Run “${run.suiteName}” deleted.`, () => db.smokeRuns.delete(run.id), () => db.smokeRuns.put(run))}>{lang === "pl" ? "Usuń" : "Delete"}</button></div>
+          <div className="button-row"><button onClick={() => void removeWithUndo(lang, tr(lang, { en: `Run “${run.suiteName}” deleted.`, pl: `Usunięto przebieg „${run.suiteName}”.`, de: `Lauf „${run.suiteName}“ gelöscht.`, fr: `Exécution « ${run.suiteName} » supprimée.`, es: `Ejecución «${run.suiteName}» eliminada.` }), () => db.smokeRuns.delete(run.id), () => db.smokeRuns.put(run))}>{tr(lang, { en: "Delete", pl: "Usuń", de: "Löschen", fr: "Supprimer", es: "Eliminar" })}</button></div>
           {run.results.map((result) => (
             <details key={result.id}>
               <summary>
@@ -1033,7 +1214,7 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
               {result.interactions?.map((interaction) => (
                 <p key={interaction.action}>
                   ⚡ {interaction.action}: {interaction.durationMs} ms ·{" "}
-                  {interaction.routeChanged ? (lang === "pl" ? "zmiana adresu" : "route changed") : lang === "pl" ? "ten sam adres" : "same route"} ·{" "}
+                  {interaction.routeChanged ? (tr(lang, { en: "route changed", pl: "zmiana adresu", de: "Route geändert", fr: "route modifiée", es: "ruta cambiada" })) : tr(lang, { en: "same route", pl: "ten sam adres", de: "gleiche Route", fr: "même route", es: "misma ruta" })} ·{" "}
                   {counted(interaction.resources, "resource", lang)} ·{" "}
                   {Math.round(interaction.transferBytes / 1024)} KB
                 </p>
@@ -1057,11 +1238,11 @@ export function SmokePanelV2({ lang }: { lang: Language }) {
         className="danger"
         disabled={!runs.length}
         label={t.clear}
-        question={lang === "pl" ? `Trwale usunąć całą historię smoke (${runs.length})?` : `Permanently delete all smoke history (${runs.length})?`}
+        question={tr(lang, { en: `Permanently delete all smoke history (${runs.length})?`, pl: `Trwale usunąć całą historię smoke (${runs.length})?`, de: `Gesamten Smoke-Verlauf endgültig löschen (${runs.length})?`, fr: `Supprimer définitivement tout l’historique smoke (${runs.length}) ?`, es: `¿Eliminar permanentemente todo el historial smoke (${runs.length})?` })}
         onConfirm={async () => {
           await db.smokeRuns.clear();
           await reload();
-          toast(lang === "pl" ? "Historia smoke wyczyszczona." : "Smoke history cleared.");
+          toast(tr(lang, { en: "Smoke history cleared.", pl: "Historia smoke wyczyszczona.", de: "Smoke-Verlauf gelöscht.", fr: "Historique smoke effacé.", es: "Historial smoke borrado." }));
         }}
       />
     </section>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0.79 — 2026-12-30
+
+- Nowe języki: niemiecki, francuski i hiszpański (panel, podpowiedzi, komunikaty, raporty, nazwa i opis w sklepie).
+- Język startowy wynika z przeglądarki: polski, niemiecki, francuski lub hiszpański, a dla pozostałych angielski (wcześniej zawsze polski). Ręczny wybór jest zapamiętywany.
+
 ## 0.1.0.78 — 2026-12-28
 
 - Opis w Chrome Web Store: usunięte wyliczanki słów kluczowych po odrzuceniu (spam w słowach kluczowych).

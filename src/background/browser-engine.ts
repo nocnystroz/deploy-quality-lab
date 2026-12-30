@@ -142,7 +142,7 @@ async function runActions(
   profile: TestProfile,
 ): Promise<void> {
   const tabId = target.tabId;
-  if (tabId === undefined) throw new Error("Brak karty dla interakcji.");
+  if (tabId === undefined) throw new Error("No tab for the interaction.");
   for (const action of profile.actions) {
     if (action.type === "wait") {
       await sleep(action.durationMs);
@@ -204,7 +204,7 @@ async function runActions(
     } while (!found && Date.now() < deadline);
     if (!found)
       throw new Error(
-        `Nie znaleziono elementu dla kroku: ${action.type === "click" ? action.selector : "scroll"}`,
+        `Element not found for step: ${action.type === "click" ? action.selector : "scroll"}`,
       );
     if (action.type === "click") await sleep(Math.min(action.timeoutMs, 1_000));
   }
@@ -234,7 +234,7 @@ async function navigationTiming(tabId: number) {
     if (nav && nav.loadEventEnd > 0 && nav.duration > 0) return nav;
     await sleep(100);
   }
-  throw new Error("Brak danych Navigation Timing dla załadowanej strony.");
+  throw new Error("No Navigation Timing data for the loaded page.");
 }
 
 async function pageMetrics(
@@ -297,7 +297,7 @@ export async function runBrowser(
   // the configured click interaction for INP.
   const tab = await chrome.tabs.create({ url: "about:blank", active: true });
   if (tab.id === undefined)
-    throw new Error("Nie udało się utworzyć karty testowej.");
+    throw new Error("Could not create the test tab.");
   onTab?.(tab.id);
   const target = { tabId: tab.id };
   const records = new Map<string, NetworkRecord>();

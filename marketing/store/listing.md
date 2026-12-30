@@ -3,7 +3,7 @@
 ## Podstawy
 - Nazwa (z paczki): EN „Deploy Quality Lab – Multi-Run Website Speed Test & Core Web Vitals”, PL „Deploy Quality Lab – Test szybkości strony z wielu prób, Core Web Vitals”
 - Kategoria: Narzędzia dla programistów (Developer Tools)
-- Języki: polski, angielski
+- Języki: angielski, polski, niemiecki, francuski, hiszpański
 - Strona: https://ion301.com/en/tools/deploy-quality-lab/ (PL: https://ion301.com/pl/narzedzia/deploy-quality-lab/)
 - Pomoc: https://ion301.com/en/tools/deploy-quality-lab/help/ (PL: https://ion301.com/pl/narzedzia/deploy-quality-lab/help/)
 - Polityka prywatności: https://github.com/nocnystroz/deploy-quality-lab/blob/main/PRIVACY.md
@@ -102,6 +102,93 @@ Results stay in your browser.
 • During a test Chrome shows a tab-debugging notice. This is expected: it is how the extension measures the page.
 • Results are lab measurements from your machine, not real-user data.
 
+## Opis szczegółowy — DE
+🎯 SCHLUSS MIT ZUFALLSWERTEN. Ein einzelner Test ist Glückssache. Die Erweiterung misst deine Seite viele Male, nimmt Median, P75 oder P90 und zeigt, ob eine Änderung eine echte Regression oder nur Rauschen ist.
+
+Deploy Quality Lab vergleicht deine Website vor und nach dem Deploy: Tempo, Verhalten und SEO. Ohne Server, ohne Konto, ohne zusätzliche Software.
+
+⚡ PERFORMANCE
+✔ Antwortzeit des Servers, Ladezeit und Core Web Vitals
+✔ Mehrere Läufe und URLs, P50/P75/P90
+✔ CPU- und Netzwerkdrosselung, mobiler Viewport
+✔ Ergebnis: Regression, unverändert oder Verbesserung, unter Berücksichtigung des Messrauschens
+✔ Eigene Qualitätsgrenzen
+
+🧪 SMOKE-TESTS
+✔ HTTP-Status und Weiterleitungen
+✔ Sichtbarer Text, Selektoren und Schritte nach dem Laden
+✔ JavaScript-Fehler, Konsolenfehler und fehlgeschlagene Anfragen
+
+🔎 SEO-PRÜFUNGEN
+✔ Title, Meta Description, Canonical und hreflang
+✔ Robots, X-Robots-Tag und Sitemap
+
+📊 VERLAUF UND BERICHTE
+✔ Ablauf „vorher → nachher“ mit einem Ergebnis
+✔ Trends und Wasserfall, Exporte und Markdown-Bericht fürs Ticket
+
+🔒 DEINE DATEN bleiben in deinem Browser.
+
+ℹ️ Während eines Tests zeigt Chrome einen Debugging-Hinweis. Das ist normal. Die Ergebnisse sind Labormessungen von deinem Rechner, keine Daten echter Nutzer.
+
+## Opis szczegółowy — FR
+🎯 FINI LES SCORES AU HASARD. Un seul test est une loterie. L’extension mesure votre page de nombreuses fois, retient la médiane, P75 ou P90 et indique si l’écart est une vraie régression ou du simple bruit.
+
+Deploy Quality Lab compare votre site avant et après un déploiement : vitesse, comportement et SEO. Sans serveur, sans compte, sans logiciel supplémentaire.
+
+⚡ PERFORMANCES
+✔ Temps de réponse du serveur, temps de chargement et Core Web Vitals
+✔ Plusieurs exécutions et URL, P50/P75/P90
+✔ Limitation CPU et réseau, affichage mobile
+✔ Verdict : régression, aucun changement ou amélioration, en tenant compte du bruit de mesure
+✔ Vos propres seuils de qualité
+
+🧪 TESTS SMOKE
+✔ Statut HTTP et redirections
+✔ Texte visible, sélecteurs et étapes après chargement
+✔ Erreurs JavaScript, erreurs de console et requêtes échouées
+
+🔎 CONTRÔLES SEO
+✔ Title, meta description, canonical et hreflang
+✔ Robots, X-Robots-Tag et sitemap
+
+📊 HISTORIQUE ET RAPPORTS
+✔ Parcours « avant → après » avec un résultat unique
+✔ Tendances et cascade réseau, exports et rapport Markdown pour votre ticket
+
+🔒 VOS DONNÉES restent dans votre navigateur.
+
+ℹ️ Pendant un test, Chrome affiche un avis de débogage. C’est normal. Les résultats sont des mesures en laboratoire depuis votre machine, pas des données d’utilisateurs réels.
+
+## Opis szczegółowy — ES
+🎯 SE ACABARON LAS PUNTUACIONES AL AZAR. Una sola prueba es una lotería. La extensión mide tu página muchas veces, toma la mediana, P75 o P90 y te dice si un cambio es una regresión real o solo ruido.
+
+Deploy Quality Lab compara tu sitio antes y después de un despliegue: velocidad, comportamiento y SEO. Sin servidor, sin cuenta y sin programas adicionales.
+
+⚡ RENDIMIENTO
+✔ Tiempo de respuesta del servidor, tiempo de carga y Core Web Vitals
+✔ Varias ejecuciones y URL, P50/P75/P90
+✔ Limitación de CPU y red, vista móvil
+✔ Veredicto: regresión, sin cambios o mejora, teniendo en cuenta el ruido de medición
+✔ Tus propios umbrales de calidad
+
+🧪 PRUEBAS SMOKE
+✔ Estado HTTP y redirecciones
+✔ Texto visible, selectores y pasos tras la carga
+✔ Errores de JavaScript, errores de consola y solicitudes fallidas
+
+🔎 COMPROBACIONES SEO
+✔ Title, meta description, canonical y hreflang
+✔ Robots, X-Robots-Tag y sitemap
+
+📊 HISTORIAL E INFORMES
+✔ Flujo «antes → después» con un único resultado
+✔ Tendencias y cascada de red, exportaciones e informe Markdown para tu ticket
+
+🔒 TUS DATOS se quedan en tu navegador.
+
+ℹ️ Durante una prueba, Chrome muestra un aviso de depuración. Es normal. Los resultados son mediciones de laboratorio desde tu equipo, no datos de usuarios reales.
+
 ## Prywatność (zakładka „Privacy practices”) — pola formularza
 
 Uwaga: poniższe uprawnienia muszą się zgadzać z tym, co pokazuje formularz. Ta wtyczka **nie ma** `activeTab` ani `contextMenus` — jeśli są na liście, to formularz innej wtyczki albo wgrana zła paczka.
@@ -192,8 +279,8 @@ Konto nie jest potrzebne. Otwórz panel boczny, zaakceptuj informację, wpisz ht
 - opłata rejestracyjna konta, jeśli jeszcze nieopłacona
 
 ## Przed wysłaniem
-- [x] opis i nazwa w `_locales` (EN domyślny, PL)
+- [x] opis i nazwa w `_locales` (EN domyślny, PL, DE, FR, ES)
 - [x] ikony 16/32/48/128
 - [x] film, grafiki, kafle
 - [ ] test w zwykłym Chrome z prawdziwym panelem bocznym
-- [x] paczka: `release/deploy-quality-lab-0.1.0.78.zip`
+- [x] paczka: `release/deploy-quality-lab-0.1.0.79.zip`

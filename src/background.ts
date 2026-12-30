@@ -12,7 +12,7 @@ async function pickerTabId(): Promise<number | undefined> {
 
 async function startSelectorPicker(): Promise<{ ok: boolean; error?: string }> {
   const tabId = await pickerTabId();
-  if (!tabId) return { ok: false, error: 'Nie znaleziono aktywnej karty strony.' };
+  if (!tabId) return { ok: false, error: 'No active page tab found.' };
   await chrome.scripting.executeScript({ target: { tabId }, func: () => {
     const marker = '__deployQualitySelectorPicker';
     const previous = (window as Window & { [marker]?: () => void })[marker]; previous?.();
@@ -40,7 +40,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
   if (message.type === 'start-selector-picker') { startSelectorPicker().then(sendResponse).catch(error => sendResponse({ ok: false, error: String(error) })); return true; }
-  if (message.type === 'use-current-url') { pickerTabId().then(async tabId => { if (!tabId) return { ok: false, error: 'Nie znaleziono aktywnej karty strony.' }; const tab = await chrome.tabs.get(tabId); if (!tab.url || !/^https?:\/\//.test(tab.url)) return { ok: false, error: 'Bieżąca karta nie ma adresu http:// lub https://.' }; return { ok: true, url: tab.url }; }).then(sendResponse).catch(error => sendResponse({ ok: false, error: String(error) })); return true; }
+  if (message.type === 'use-current-url') { pickerTabId().then(async tabId => { if (!tabId) return { ok: false, error: 'No active page tab found.' }; const tab = await chrome.tabs.get(tabId); if (!tab.url || !/^https?:\/\//.test(tab.url)) return { ok: false, error: 'The current tab has no http:// or https:// address.' }; return { ok: true, url: tab.url }; }).then(sendResponse).catch(error => sendResponse({ ok: false, error: String(error) })); return true; }
   if (message.type === 'job-start') { runner.start(message.request as JobRequest).then(sendResponse).catch(error => sendResponse({ ok: false, error: String(error) })); return true; }
   if (message.type === 'job-stop') { runner.stop().then(() => sendResponse({ ok: true })).catch(error => sendResponse({ ok: false, error: String(error) })); return true; }
   if (message.type === 'sync-schedules') { syncSchedules().then(() => sendResponse({ ok: true })).catch(error => sendResponse({ ok: false, error: String(error) })); return true; }
@@ -48,7 +48,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === 'validate-actions') {
     chrome.tabs.query({ active: true, currentWindow: true }).then(async tabs => {
       const tabId = tabs[0]?.id;
-      if (!tabId) return { ok: false, error: 'Nie znaleziono aktywnej karty.' };
+      if (!tabId) return { ok: false, error: 'No active tab found.' };
       const selectors = (message.selectors as string[]).filter(Boolean);
       const result = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func: (items: string[]) => items.map(selector => ({ selector, found: Boolean(document.querySelector(selector)) })), args: [selectors] });
       return { ok: true, checks: result[0]?.result ?? [] };

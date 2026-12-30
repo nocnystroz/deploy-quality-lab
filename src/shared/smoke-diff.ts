@@ -1,4 +1,6 @@
+import type { Language } from "./i18n";
 import type { SmokeRun } from "./types";
+import { tr } from "./i18n";
 
 export interface SmokeDiff {
   previousAt: string;
@@ -33,11 +35,15 @@ export function diffSmokeRuns(previous: SmokeRun, current: SmokeRun): SmokeDiff 
   return diff;
 }
 
-export function diffLines(diff: SmokeDiff, lang: "pl" | "en"): string[] {
-  const labels = lang === "pl"
-    ? ["Nowe błędy", "Naprawione", "Nadal błędne", "Błędne z innego powodu"]
-    : ["New failures", "Fixed", "Still failing", "Failing differently"];
+export function diffLines(diff: SmokeDiff, lang: Language): string[] {
+  const labels = tr(lang, {
+    en: ["New failures", "Fixed", "Still failing", "Failing differently"],
+    pl: ["Nowe błędy", "Naprawione", "Nadal błędne", "Błędne z innego powodu"],
+    de: ["Neue Fehler", "Behoben", "Weiterhin fehlerhaft", "Aus anderem Grund fehlerhaft"],
+    fr: ["Nouveaux échecs", "Corrigés", "Toujours en échec", "En échec pour une autre raison"],
+    es: ["Fallos nuevos", "Corregidos", "Siguen fallando", "Fallan por otro motivo"],
+  });
   const lines = [diff.newFailures, diff.fixed, diff.stillFailing, diff.changed]
     .flatMap((names, i) => (names.length ? [`${labels[i]}: ${names.join(", ")}`] : []));
-  return lines.length ? lines : [lang === "pl" ? "Bez zmian — brak błędów." : "No changes — no failures."];
+  return lines.length ? lines : [tr(lang, { en: "No changes — no failures.", pl: "Bez zmian — brak błędów.", de: "Keine Änderungen – keine Fehler.", fr: "Aucun changement — aucun échec.", es: "Sin cambios: no hay fallos." })];
 }

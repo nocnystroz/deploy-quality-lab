@@ -1,3 +1,4 @@
+import type { Language } from "../shared/i18n";
 import type {
   Artifact,
   SmokeCase,
@@ -9,6 +10,7 @@ import { smokeUrl } from "../shared/smoke";
 import { createPageMonitor, errorFailures, statusFailures, xRobotsTagDirectives } from "../shared/page-monitor";
 import { indexingFailure, seoFailure } from "../shared/smoke-messages";
 import { counted } from "../shared/plural";
+import { tr } from "../shared/i18n";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const send = (
@@ -155,7 +157,7 @@ async function actions(
   tabId: number,
   steps: SmokeCase["actions"],
   failures: string[],
-  lang: "pl" | "en",
+  lang: Language,
 ): Promise<Interaction[]> {
   const measurements: Interaction[] = [];
   for (const step of steps) {
@@ -188,7 +190,7 @@ async function actions(
       if (!found) await sleep(100);
     }
     if (!found && !step.optional)
-      failures.push(lang === "pl" ? `Nie znaleziono wymaganego elementu do kliknięcia: ${step.selector}` : `Required click not found: ${step.selector}`);
+      failures.push(tr(lang, { en: `Required click not found: ${step.selector}`, pl: `Nie znaleziono wymaganego elementu do kliknięcia: ${step.selector}`, de: `Erforderliches Klickziel nicht gefunden: ${step.selector}`, fr: `Élément à cliquer introuvable : ${step.selector}`, es: `No se encontró el elemento obligatorio para hacer clic: ${step.selector}` }));
     if (found) {
       await sleep(500);
       const after = await snapshot(tabId);
@@ -208,9 +210,8 @@ export async function runSmokeCase(
   suite: SmokeSuite,
   item: SmokeCase,
   onTab?: (tabId: number) => void,
-  lang: "pl" | "en" = "en",
+  lang: Language = "en",
 ): Promise<SmokeCheckResult> {
-  const pl = lang === "pl";
   const url = smokeUrl(suite, item.path);
   const started = performance.now();
   const failures: string[] = [];
@@ -451,9 +452,9 @@ export async function runSmokeCase(
       ...errorFailures(found, item, lang),
     );
     if (item.expectedText && !data[0]?.result?.text.includes(item.expectedText))
-      failures.push(pl ? `Nie znaleziono tekstu: ${item.expectedText}` : `Text not found: ${item.expectedText}`);
+      failures.push(tr(lang, { en: `Text not found: ${item.expectedText}`, pl: `Nie znaleziono tekstu: ${item.expectedText}`, de: `Text nicht gefunden: ${item.expectedText}`, fr: `Texte introuvable : ${item.expectedText}`, es: `Texto no encontrado: ${item.expectedText}` }));
     if (item.expectedSelector && !data[0]?.result?.selectorFound)
-      failures.push(pl ? `Nie znaleziono selektora: ${item.expectedSelector}` : `Selector not found: ${item.expectedSelector}`);
+      failures.push(tr(lang, { en: `Selector not found: ${item.expectedSelector}`, pl: `Nie znaleziono selektora: ${item.expectedSelector}`, de: `Selektor nicht gefunden: ${item.expectedSelector}`, fr: `Sélecteur introuvable : ${item.expectedSelector}`, es: `Selector no encontrado: ${item.expectedSelector}` }));
     const page = data[0]?.result;
     if (item.seoChecks?.includes("hreflangReciprocal") && page)
       page.seo.hreflangReciprocal = await hreflangsAreReciprocal(
@@ -463,24 +464,24 @@ export async function runSmokeCase(
       );
     for (const result of page?.textCheckResults ?? []) {
       const label = result.name || result.id;
-      const prefix = pl ? `Test tekstu ${label}` : `Text check ${label}`;
+      const prefix = tr(lang, { en: `Text check ${label}`, pl: `Test tekstu ${label}`, de: `Textprüfung ${label}`, fr: `Contrôle de texte ${label}`, es: `Comprobación de texto ${label}` });
       if (result.error || !result.found)
         failures.push(
-          `${prefix}: ${pl ? "nie znaleziono wartości" : "no value found"}${result.error ? ` (${result.error})` : ""}.`,
+          `${prefix}: ${tr(lang, { en: "no value found", pl: "nie znaleziono wartości", de: "kein Wert gefunden", fr: "aucune valeur trouvée", es: "no se encontró ningún valor" })}${result.error ? ` (${result.error})` : ""}.`,
         );
       else if (
         result.minLength !== undefined &&
         result.length < result.minLength
       )
         failures.push(
-          `${prefix}: ${counted(result.length, "character", lang)}, ${pl ? "minimum to" : "minimum is"} ${result.minLength}.`,
+          `${prefix}: ${counted(result.length, "character", lang)}, ${tr(lang, { en: "minimum is", pl: "minimum to", de: "Minimum ist", fr: "le minimum est", es: "el mínimo es" })} ${result.minLength}.`,
         );
       else if (
         result.maxLength !== undefined &&
         result.length > result.maxLength
       )
         failures.push(
-          `${prefix}: ${counted(result.length, "character", lang)}, ${pl ? "maksimum to" : "maximum is"} ${result.maxLength}.`,
+          `${prefix}: ${counted(result.length, "character", lang)}, ${tr(lang, { en: "maximum is", pl: "maksimum to", de: "Maximum ist", fr: "le maximum est", es: "el máximo es" })} ${result.maxLength}.`,
         );
     }
     const headerDirectives = item.seoChecks?.includes("indexable") ? xRobotsTagDirectives(found.main.headers) : [];
@@ -539,7 +540,7 @@ export async function runSmokeCase(
       url,
       status: "failed",
       durationMs: performance.now() - started,
-      failures: [pl && String(error).includes("Timeout: ") ? `Przekroczono limit czasu: ${String(error).split("Timeout: ")[1]}` : String(error)],
+      failures: [String(error).includes("Timeout: ") ? `${tr(lang, { en: "Timeout", pl: "Przekroczono limit czasu", de: "Zeitüberschreitung", fr: "Délai dépassé", es: "Tiempo agotado" })}: ${String(error).split("Timeout: ")[1]}` : String(error)],
     };
   } finally {
     chrome.debugger.onEvent.removeListener(listener);

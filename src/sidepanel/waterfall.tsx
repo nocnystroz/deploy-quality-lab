@@ -9,7 +9,7 @@ export function matchesStatus(code: number | undefined, filter: StatusFilter): b
   return filter === 'errors' ? (code ?? 0) >= 400 : (code ?? 0) > 0 && (code ?? 0) < 400;
 }
 type Entry = { url: string; status?: number; started: number; duration: number; bytes: number; type?: string };
-const labels = { pl: { title: 'Waterfall sieci', filter: 'Filtruj URL lub domenę', all: 'Wszystkie statusy', errors: 'Tylko błędy HTTP', ok: 'Tylko sukcesy', duration: 'Czas', size: 'Rozmiar' }, en: { title: 'Network waterfall', filter: 'Filter URL or domain', all: 'All statuses', errors: 'HTTP errors only', ok: 'Successful only', duration: 'Duration', size: 'Size' } };
+const labels = { pl: { title: 'Waterfall sieci', filter: 'Filtruj URL lub domenę', all: 'Wszystkie statusy', errors: 'Tylko błędy HTTP', ok: 'Tylko sukcesy', duration: 'Czas', size: 'Rozmiar' }, en: { title: 'Network waterfall', filter: 'Filter URL or domain', all: 'All statuses', errors: 'HTTP errors only', ok: 'Successful only', duration: 'Duration', size: 'Size' }, de: { title: 'Netzwerk-Wasserfall', filter: 'URL oder Domain filtern', all: 'Alle Status', errors: 'Nur HTTP-Fehler', ok: 'Nur erfolgreiche', duration: 'Dauer', size: 'Größe' }, fr: { title: 'Cascade réseau', filter: 'Filtrer par URL ou domaine', all: 'Tous les statuts', errors: 'Erreurs HTTP uniquement', ok: 'Réussies uniquement', duration: 'Durée', size: 'Taille' }, es: { title: 'Cascada de red', filter: 'Filtrar URL o dominio', all: 'Todos los estados', errors: 'Solo errores HTTP', ok: 'Solo correctas', duration: 'Duración', size: 'Tamaño' } };
 function entries(artifact?: Artifact): Entry[] {
   if (!artifact || artifact.kind !== 'har') return [];
   try {

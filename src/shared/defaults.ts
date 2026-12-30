@@ -1,9 +1,10 @@
+import { tr, type Language } from './i18n';
 import type { TestProfile } from './types';
 
-export function newProfile(): TestProfile {
+export function newProfile(lang: Language = 'en'): TestProfile {
   const now = new Date().toISOString();
   return {
-    id: crypto.randomUUID(), name: 'Nowy profil', urls: [],
+    id: crypto.randomUUID(), name: tr(lang, { en: 'New profile', pl: 'Nowy profil', de: 'Neues Profil', fr: 'Nouveau profil', es: 'Nuevo perfil' }), urls: [],
     engine: 'browser', runs: 21, aggregate: 'p50', disableCache: true,
     blockedPatterns: [], actions: [], thresholds: {}, cpuSlowdown: 1,
     network: { downloadKbps: 0, uploadKbps: 0, latencyMs: 0 },

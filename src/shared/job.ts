@@ -1,6 +1,7 @@
-import type { Language } from "../sidepanel/i18n";
+import type { Language } from "./i18n";
 import type { Series, SeriesKind, SmokeCheckResult, SmokeRun, SmokeSuite, TestProfile, TestRun } from "./types";
 import { medianRun, metricsVersionFor, pageResults, sameComparisonContext, summarize, thresholdFailures } from "./statistics";
+import { tr } from "./i18n";
 
 export type JobRequest =
   | {
@@ -133,7 +134,6 @@ export function buildOutcome(
   const { request } = job;
   const steps = buildSteps(request);
   const outcome: Outcome = {};
-  const pl = request.lang === "pl";
   const smokeResults = results.filter((_, i) => steps[i]?.kind === "smoke") as SmokeCheckResult[];
   if (request.suite && smokeResults.length) {
     const complete = smokeResults.length === request.suite.cases.length;
@@ -179,10 +179,10 @@ export function buildOutcome(
     summary: summarize(trimmed, profile.aggregate),
     thresholdFailures: [
       ...pages.flatMap(page => thresholdFailures(page.summary, profile.thresholds, reference ? pageResults(reference).find(before => before.url === page.url) : undefined, request.lang, page.runs).map(failure => `${page.url}: ${failure}`)),
-      ...(trimmed.filter(run => run.metrics && !run.error).length < urls.length * profile.runs ? [pl ? "Seria częściowa: nie wszystkie próby zakończyły się pomiarem." : "Partial series: some attempts did not produce a measurement."] : []),
-      ...(kind === "after" && !reference ? [pl ? "Brak zgodnej referencji przed — regresja nie została oceniona." : "No compatible before reference — regression was not assessed."] : []),
-      ...(stopped ? [pl ? "Seria zatrzymana — zapisano częściowe wyniki." : "Series stopped — partial results were saved."] : []),
-      ...(interrupted ? [pl ? "Seria przerwana (restart przeglądarki lub rozszerzenia) — zapisano częściowe wyniki." : "Series interrupted (browser or extension restart) — partial results were saved."] : []),
+      ...(trimmed.filter(run => run.metrics && !run.error).length < urls.length * profile.runs ? [tr(request.lang, { en: "Partial series: some attempts did not produce a measurement.", pl: "Seria częściowa: nie wszystkie próby zakończyły się pomiarem.", de: "Teilserie: Nicht alle Versuche haben eine Messung ergeben.", fr: "Série partielle : certains essais n’ont pas produit de mesure.", es: "Serie parcial: algunos intentos no produjeron una medición." })] : []),
+      ...(kind === "after" && !reference ? [tr(request.lang, { en: "No compatible before reference — regression was not assessed.", pl: "Brak zgodnej referencji przed — regresja nie została oceniona.", de: "Keine passende Vorher-Referenz – Regression wurde nicht bewertet.", fr: "Aucune référence « avant » compatible — la régression n’a pas été évaluée.", es: "No hay una referencia «antes» compatible: no se evaluó la regresión." })] : []),
+      ...(stopped ? [tr(request.lang, { en: "Series stopped — partial results were saved.", pl: "Seria zatrzymana — zapisano częściowe wyniki.", de: "Serie gestoppt – Teilergebnisse wurden gespeichert.", fr: "Série arrêtée — les résultats partiels ont été enregistrés.", es: "Serie detenida: se guardaron los resultados parciales." })] : []),
+      ...(interrupted ? [tr(request.lang, { en: "Series interrupted (browser or extension restart) — partial results were saved.", pl: "Seria przerwana (restart przeglądarki lub rozszerzenia) — zapisano częściowe wyniki.", de: "Serie unterbrochen (Neustart von Browser oder Erweiterung) – Teilergebnisse wurden gespeichert.", fr: "Série interrompue (redémarrage du navigateur ou de l’extension) — les résultats partiels ont été enregistrés.", es: "Serie interrumpida (reinicio del navegador o de la extensión): se guardaron los resultados parciales." })] : []),
     ],
     referenceSeriesId: reference?.id,
     smokeRunId: outcome.smokeRun?.id,

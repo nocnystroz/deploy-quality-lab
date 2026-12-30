@@ -1,5 +1,7 @@
+import type { Language } from "./i18n";
 import type { Aggregate, Engine, Metrics, Series, TestRun, Thresholds } from './types';
 import { comparisonTone, metricSamples, noiseTolerance } from './metric-quality';
+import { tr } from "./i18n";
 
 export function percentile(values: number[], p: number): number | undefined {
   const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
@@ -84,14 +86,13 @@ export function medianRun(runs: TestRun[]): TestRun | undefined {
   return valid[Math.floor(valid.length / 2)];
 }
 
-export function thresholdFailures(summary: Metrics | undefined, thresholds: Thresholds, reference?: Pick<Series, 'summary' | 'runs'>, lang: 'pl' | 'en' = 'pl', runs: TestRun[] = []): string[] {
-  const pl = lang === 'pl';
-  if (!summary) return [pl ? 'Brak udanych pomiarów.' : 'No successful measurements.'];
+export function thresholdFailures(summary: Metrics | undefined, thresholds: Thresholds, reference?: Pick<Series, 'summary' | 'runs'>, lang: Language = 'en', runs: TestRun[] = []): string[] {
+  if (!summary) return [tr(lang, { en: 'No successful measurements.', pl: 'Brak udanych pomiarów.', de: 'Keine erfolgreichen Messungen.', fr: 'Aucune mesure réussie.', es: 'No hay mediciones correctas.' })];
   const failures: string[] = [];
-  const checks: [keyof Thresholds, keyof Metrics, string][] = [['totalMs', 'totalMs', pl ? 'Całkowity czas' : 'Total time'], ['ttfbMs', 'ttfbMs', 'TTFB'], ['lcpMs', 'lcpMs', 'LCP']];
+  const checks: [keyof Thresholds, keyof Metrics, string][] = [['totalMs', 'totalMs', tr(lang, { en: 'Total time', pl: 'Całkowity czas', de: 'Gesamtzeit', fr: 'Temps total', es: 'Tiempo total' })], ['ttfbMs', 'ttfbMs', 'TTFB'], ['lcpMs', 'lcpMs', 'LCP']];
   for (const [limitKey, metricKey, label] of checks) {
     const limit = thresholds[limitKey]; const value = summary[metricKey];
-    if (typeof limit === 'number' && typeof value === 'number' && value > limit) failures.push(`${label}: ${value} ms > ${pl ? 'próg' : 'limit'} ${limit} ms`);
+    if (typeof limit === 'number' && typeof value === 'number' && value > limit) failures.push(`${label}: ${value} ms > ${tr(lang, { en: 'limit', pl: 'próg', de: 'Grenzwert', fr: 'limite', es: 'límite' })} ${limit} ms`);
   }
   if (thresholds.regressionPercent !== undefined && reference?.summary?.totalMs) {
     // Both conditions must hold: over the percentage limit and outside the noise band used for table colours.
@@ -99,7 +100,7 @@ export function thresholdFailures(summary: Metrics | undefined, thresholds: Thre
     const regression = ((summary.totalMs - before) / before) * 100;
     const tolerance = noiseTolerance('totalMs', metricSamples(reference.runs, 'totalMs'), metricSamples(runs, 'totalMs'), before);
     if (regression > thresholds.regressionPercent && comparisonTone(summary.totalMs, before, tolerance) === 'worse')
-      failures.push(`${pl ? 'Regresja' : 'Regression'}: +${regression.toFixed(1)}% > ${pl ? 'próg' : 'limit'} +${thresholds.regressionPercent}%, ${pl ? 'powyżej szumu' : 'above noise'} ±${Math.round(tolerance)} ms`);
+      failures.push(`${tr(lang, { en: 'Regression', pl: 'Regresja', de: 'Regression', fr: 'Régression', es: 'Regresión' })}: +${regression.toFixed(1)}% > ${tr(lang, { en: 'limit', pl: 'próg', de: 'Grenzwert', fr: 'limite', es: 'límite' })} +${thresholds.regressionPercent}%, ${tr(lang, { en: 'above noise', pl: 'powyżej szumu', de: 'über dem Rauschen', fr: 'au-dessus du bruit', es: 'por encima del ruido' })} ±${Math.round(tolerance)} ms`);
   }
   return failures;
 }

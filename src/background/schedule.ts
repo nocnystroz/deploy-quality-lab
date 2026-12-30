@@ -1,3 +1,4 @@
+import { preferredLanguage } from "../shared/i18n";
 /** Scheduled smoke runs through chrome.alarms; disabled unless a saved suite opts in. */
 import { jobHooks, runner } from "./jobs";
 import { db } from "../shared/db";
@@ -19,8 +20,8 @@ export async function runPending(): Promise<void> {
   if (!suiteId) return;
   const suite = (await db.smokeSuites.list()).find(item => item.id === suiteId);
   if (suite?.schedule) {
-    const { language } = await chrome.storage.local.get({ language: "pl" });
-    const started = await runner.start({ type: "smoke", suite, trigger: "schedule", lang: language === "en" ? "en" : "pl" });
+    const lang = await preferredLanguage();
+    const started = await runner.start({ type: "smoke", suite, trigger: "schedule", lang });
     if (!started.ok && started.error === "busy") return;
     for (const run of expiredScheduledRuns(await db.smokeRuns.list(), suiteId)) await db.smokeRuns.delete(run.id);
   }

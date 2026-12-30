@@ -1,7 +1,8 @@
-import type { Language } from "../sidepanel/i18n";
+import type { Language } from "./i18n";
 import type { Metrics, Series, SmokeRun } from "./types";
 import { comparisonTone, metricSamples, noiseTolerance } from "./metric-quality";
 import { isPartialSeries, pageResults, sameComparisonContext, thresholdFailures } from "./statistics";
+import { tr } from "./i18n";
 
 export type VerdictStatus = "pass" | "warn" | "fail" | "incomplete";
 export interface Verdict {
@@ -12,6 +13,9 @@ export interface Verdict {
 export const verdictLabel: Record<Language, Record<VerdictStatus, string>> = {
   pl: { pass: "OK", warn: "UWAGA", fail: "BŁĄD", incomplete: "NIEPEŁNY" },
   en: { pass: "PASS", warn: "WARNING", fail: "FAIL", incomplete: "INCOMPLETE" },
+  de: { pass: "OK", warn: "WARNUNG", fail: "FEHLER", incomplete: "UNVOLLSTÄNDIG" },
+  fr: { pass: "OK", warn: "ATTENTION", fail: "ÉCHEC", incomplete: "INCOMPLET" },
+  es: { pass: "OK", warn: "AVISO", fail: "FALLO", incomplete: "INCOMPLETO" },
 };
 
 const watched: [keyof Metrics, string][] = [["totalMs", "Total"], ["ttfbMs", "TTFB"], ["lcpMs", "LCP"]];
@@ -36,6 +40,9 @@ export interface ChangeVerdict {
 export const changeLabel: Record<Language, Record<Change, string>> = {
   pl: { regression: "Regresja", unchanged: "Bez zmian", improvement: "Poprawa", partial: "Seria częściowa", "no-reference": "Brak referencji", incomparable: "Nieporównywalne" },
   en: { regression: "Regression", unchanged: "No change", improvement: "Improvement", partial: "Partial series", "no-reference": "No reference", incomparable: "Not comparable" },
+  de: { regression: "Regression", unchanged: "Unverändert", improvement: "Verbesserung", partial: "Unvollständige Serie", "no-reference": "Keine Referenz", incomparable: "Nicht vergleichbar" },
+  fr: { regression: "Régression", unchanged: "Aucun changement", improvement: "Amélioration", partial: "Série partielle", "no-reference": "Aucune référence", incomparable: "Non comparable" },
+  es: { regression: "Regresión", unchanged: "Sin cambios", improvement: "Mejora", partial: "Serie parcial", "no-reference": "Sin referencia", incomparable: "No comparable" },
 };
 
 /** Headline above a result table; built on the same noise and threshold rules as combinedVerdict. */
@@ -74,7 +81,6 @@ export function changeVerdict(series: Series, reference: Series | undefined, smo
 
 /** One result for the whole check: thresholds, regressions beyond noise and the linked smoke run. */
 export function combinedVerdict(series: Series, reference: Series | undefined, smokeRun: SmokeRun | undefined, lang: Language): Verdict {
-  const pl = lang === "pl";
   const baseline = reference && sameComparisonContext(reference, series) ? reference : undefined;
   const fail: string[] = [];
   const incomplete: string[] = [];
@@ -90,14 +96,14 @@ export function combinedVerdict(series: Series, reference: Series | undefined, s
         warn.push(`${page.url}: ${label} +${Math.round(now! - then!)} ms`);
     }
   }
-  if (isPartialSeries(series)) incomplete.push(pl ? "Seria częściowa lub nieudana." : "Partial or failed series.");
-  if (baseline && isPartialSeries(baseline)) incomplete.push(pl ? "Seria „przed” jest częściowa." : "The “before” series is partial.");
-  if (series.kind === "after" && !baseline) incomplete.push(pl ? "Brak zgodnej serii „przed”." : "No compatible “before” series.");
+  if (isPartialSeries(series)) incomplete.push(tr(lang, { en: "Partial or failed series.", pl: "Seria częściowa lub nieudana.", de: "Unvollständige oder fehlgeschlagene Serie.", fr: "Série partielle ou en échec.", es: "Serie parcial o fallida." }));
+  if (baseline && isPartialSeries(baseline)) incomplete.push(tr(lang, { en: "The “before” series is partial.", pl: "Seria „przed” jest częściowa.", de: "Die „Vorher“-Serie ist unvollständig.", fr: "La série « avant » est partielle.", es: "La serie «antes» es parcial." }));
+  if (series.kind === "after" && !baseline) incomplete.push(tr(lang, { en: "No compatible “before” series.", pl: "Brak zgodnej serii „przed”.", de: "Keine passende „Vorher“-Serie.", fr: "Aucune série « avant » compatible.", es: "No hay una serie «antes» compatible." }));
   if (smokeRun) {
     const failed = smokeRun.results.filter(result => result.status === "failed");
-    if (failed.length) fail.push(`Smoke ${pl ? "„" : "“"}${smokeRun.suiteName}”: ${failed.map(result => result.caseName).join(", ")}`);
-    if (smokeRun.status === "stopped") incomplete.push(pl ? "Smoke zatrzymany przed końcem." : "Smoke run stopped early.");
-  } else if (series.smokeExpected) incomplete.push(pl ? "Brak wyniku smoke." : "Smoke result is missing.");
+    if (failed.length) fail.push(`Smoke ${tr(lang, { en: "“", pl: "„", de: "„", fr: "« ", es: "«" })}${smokeRun.suiteName}”: ${failed.map(result => result.caseName).join(", ")}`);
+    if (smokeRun.status === "stopped") incomplete.push(tr(lang, { en: "Smoke run stopped early.", pl: "Smoke zatrzymany przed końcem.", de: "Smoke-Lauf vorzeitig gestoppt.", fr: "Test smoke arrêté avant la fin.", es: "La prueba smoke se detuvo antes de terminar." }));
+  } else if (series.smokeExpected) incomplete.push(tr(lang, { en: "Smoke result is missing.", pl: "Brak wyniku smoke.", de: "Smoke-Ergebnis fehlt.", fr: "Résultat smoke manquant.", es: "Falta el resultado smoke." }));
   const status = fail.length ? "fail" : incomplete.length ? "incomplete" : warn.length ? "warn" : "pass";
   return { status, reasons: [...fail, ...incomplete, ...warn] };
 }

@@ -1,5 +1,7 @@
+import type { Language } from "../shared/i18n";
 import { useEffect, useRef, useState } from "react";
 import type { JobRequest, JobView } from "../shared/job";
+import { tr } from "../shared/i18n";
 
 export interface JobMessage {
   type: "job-state";
@@ -33,7 +35,7 @@ export function useJob(onMessage?: (message: JobMessage) => void): JobView | nul
 export const startJob = (request: JobRequest) =>
   chrome.runtime.sendMessage({ type: "job-start", request }) as Promise<{ ok: boolean; error?: string }>;
 export const stopJob = () => chrome.runtime.sendMessage({ type: "job-stop" });
-export const jobError = (error: string | undefined, lang: "pl" | "en") =>
+export const jobError = (error: string | undefined, lang: Language) =>
   error === "busy"
-    ? lang === "pl" ? "Trwa inny test — poczekaj lub go zatrzymaj." : "Another test is running — wait or stop it."
+    ? tr(lang, { en: "Another test is running — wait or stop it.", pl: "Trwa inny test — poczekaj lub go zatrzymaj.", de: "Ein anderer Test läuft – warte oder stoppe ihn.", fr: "Un autre test est en cours — patientez ou arrêtez-le.", es: "Hay otra prueba en curso: espera o detenla." })
     : (error ?? "Error");

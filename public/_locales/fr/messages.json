@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Deploy Quality Lab – Test de vitesse et Core Web Vitals"
+  },
+  "appDescription": {
+    "message": "Pas un score unique : mesures répétées (médiane, P75), Core Web Vitals, tests smoke et SEO, avant et après le déploiement."
+  }
+}

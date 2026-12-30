@@ -18,7 +18,7 @@ describe('history exports', () => {
     const payload = '<img src=x onerror=alert(1)>';
     const partial = { ...series[0], label: payload, profileName: payload, profileSnapshot: { ...series[0].profileSnapshot, runs: 2 }, runs: [{ ...series[0].runs[0], url: `https://example.com/${payload}` }] };
     expect(isPartialSeries(partial)).toBe(true);
-    const report = reportHtml(partial);
+    const report = reportHtml(partial, undefined, 'pl');
     expect(report).not.toContain(payload);
     expect(report).toContain('&lt;img');
     expect(report).toContain('Seria częściowa lub nieudana.');

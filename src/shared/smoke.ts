@@ -1,10 +1,12 @@
+import type { Language } from "./i18n";
 import type { SmokeSuite } from "./types";
+import { tr } from "./i18n";
 
-export function newSmokeSuite(): SmokeSuite {
+export function newSmokeSuite(lang: Language = "en"): SmokeSuite {
   const now = new Date().toISOString();
   return {
     id: crypto.randomUUID(),
-    name: "Nowy smoke suite",
+    name: tr(lang, { en: "New smoke suite", pl: "Nowy smoke suite", de: "Neue Smoke-Suite", fr: "Nouvelle suite smoke", es: "Nueva suite smoke" }),
     baseUrl: "https://example.com",
     blockedPatterns: [],
     requestTimeoutMs: 30_000,
@@ -17,7 +19,7 @@ export function newSmokeSuite(): SmokeSuite {
     cases: [
       {
         id: crypto.randomUUID(),
-        name: "Strona główna",
+        name: tr(lang, { en: "Home page", pl: "Strona główna", de: "Startseite", fr: "Page d’accueil", es: "Página de inicio" }),
         path: "/",
         expectedStatus: 200,
         actions: [],
@@ -74,42 +76,41 @@ export interface SmokeErrors {
   byCase: Record<string, string[]>;
 }
 
-export function smokeErrors(suite: SmokeSuite, lang: "pl" | "en" = "en"): SmokeErrors {
-  const pl = lang === "pl";
+export function smokeErrors(suite: SmokeSuite, lang: Language = "en"): SmokeErrors {
   const errors: SmokeErrors = { byCase: {} };
   try {
     new URL(suite.baseUrl);
   } catch {
-    errors.base = pl ? "Nieprawidłowy adres bazowy." : "Base URL is invalid.";
+    errors.base = tr(lang, { en: "Base URL is invalid.", pl: "Nieprawidłowy adres bazowy.", de: "Die Basis-URL ist ungültig.", fr: "L’URL de base n’est pas valide.", es: "La URL base no es válida." });
   }
-  if (!suite.name.trim()) errors.name = pl ? "Podaj nazwę suite’a." : "Suite name is required.";
-  if (!suite.cases.length) errors.cases = pl ? "Dodaj co najmniej jeden scenariusz." : "At least one smoke case is required.";
+  if (!suite.name.trim()) errors.name = tr(lang, { en: "Suite name is required.", pl: "Podaj nazwę suite’a.", de: "Name der Suite ist erforderlich.", fr: "Le nom de la suite est obligatoire.", es: "El nombre de la suite es obligatorio." });
+  if (!suite.cases.length) errors.cases = tr(lang, { en: "At least one smoke case is required.", pl: "Dodaj co najmniej jeden scenariusz.", de: "Mindestens ein Smoke-Szenario ist erforderlich.", fr: "Au moins un scénario smoke est requis.", es: "Se necesita al menos un escenario smoke." });
   if (
     suite.seoRules &&
     (suite.seoRules.titleMinLength > suite.seoRules.titleMaxLength ||
       suite.seoRules.descriptionMinLength > suite.seoRules.descriptionMaxLength)
   )
-    errors.seo = pl ? "Minimalna długość SEO nie może przekraczać maksymalnej." : "SEO minimum length cannot exceed maximum length.";
+    errors.seo = tr(lang, { en: "SEO minimum length cannot exceed maximum length.", pl: "Minimalna długość SEO nie może przekraczać maksymalnej.", de: "Die minimale SEO-Länge darf die maximale nicht überschreiten.", fr: "La longueur SEO minimale ne peut pas dépasser la maximale.", es: "La longitud SEO mínima no puede superar la máxima." });
   for (const item of suite.cases) {
     const add = (message: string) => (errors.byCase[item.id] ??= []).push(message);
-    if (!item.name.trim()) add(pl ? "Podaj nazwę scenariusza." : "Case name is required.");
+    if (!item.name.trim()) add(tr(lang, { en: "Case name is required.", pl: "Podaj nazwę scenariusza.", de: "Name des Szenarios ist erforderlich.", fr: "Le nom du scénario est obligatoire.", es: "El nombre del escenario es obligatorio." }));
     if (item.expectedStatus < 100 || item.expectedStatus > 599)
-      add(pl ? `Nieprawidłowy oczekiwany status: ${item.name}.` : `Invalid expected status for ${item.name}.`);
+      add(tr(lang, { en: `Invalid expected status for ${item.name}.`, pl: `Nieprawidłowy oczekiwany status: ${item.name}.`, de: `Ungültiger erwarteter Status für ${item.name}.`, fr: `Statut attendu non valide pour ${item.name}.`, es: `Estado esperado no válido en ${item.name}.` }));
     for (const check of item.textChecks ?? []) {
       if (!check.name.trim() || !check.query.trim())
-        add(pl ? `Test tekstu wymaga nazwy i zapytania: ${item.name}.` : `Text check requires a name and query for ${item.name}.`);
+        add(tr(lang, { en: `Text check requires a name and query for ${item.name}.`, pl: `Test tekstu wymaga nazwy i zapytania: ${item.name}.`, de: `Textprüfung benötigt Name und Abfrage für ${item.name}.`, fr: `Le contrôle de texte exige un nom et une requête pour ${item.name}.`, es: `La comprobación de texto requiere nombre y consulta en ${item.name}.` }));
       if (check.source === "regex")
         try {
           new RegExp(check.query);
         } catch {
-          add(pl ? `Nieprawidłowy RegExp w teście ${check.name}.` : `Invalid RegExp in text check ${check.name}.`);
+          add(tr(lang, { en: `Invalid RegExp in text check ${check.name}.`, pl: `Nieprawidłowy RegExp w teście ${check.name}.`, de: `Ungültiger RegExp in Textprüfung ${check.name}.`, fr: `RegExp non valide dans le contrôle de texte ${check.name}.`, es: `RegExp no válida en la comprobación de texto ${check.name}.` }));
         }
       if (
         check.minLength !== undefined &&
         check.maxLength !== undefined &&
         check.minLength > check.maxLength
       )
-        add(pl ? `Minimum nie może przekraczać maksimum: ${check.name}.` : `Text check minimum cannot exceed maximum for ${check.name}.`);
+        add(tr(lang, { en: `Text check minimum cannot exceed maximum for ${check.name}.`, pl: `Minimum nie może przekraczać maksimum: ${check.name}.`, de: `Das Minimum darf das Maximum nicht überschreiten: ${check.name}.`, fr: `Le minimum ne peut pas dépasser le maximum : ${check.name}.`, es: `El mínimo no puede superar el máximo: ${check.name}.` }));
     }
   }
   return errors;

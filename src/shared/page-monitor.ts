@@ -1,3 +1,5 @@
+import type { Language } from "./i18n";
+import { tr } from "./i18n";
 /** Turns CDP events of one tab into network records, page errors and the main document's redirect chain. */
 export interface NetworkRecord {
   id: string;
@@ -116,18 +118,17 @@ const sameUrl = (left: string, right: string, base: string) => {
  * A 3xx expected status tests the first response (and optionally where it points);
  * any other expected status tests the final response.
  */
-export function statusFailures(main: MainDocument, expectedStatus: number, expectedLocation: string | undefined, baseUrl: string, lang: "pl" | "en" = "en"): string[] {
-  const pl = lang === "pl";
-  const none = pl ? "brak odpowiedzi" : "no response";
+export function statusFailures(main: MainDocument, expectedStatus: number, expectedLocation: string | undefined, baseUrl: string, lang: Language = "en"): string[] {
+  const none = tr(lang, { en: "no response", pl: "brak odpowiedzi", de: "keine Antwort", fr: "aucune réponse", es: "sin respuesta" });
   if (expectedStatus < 300 || expectedStatus > 399)
-    return main.status === expectedStatus ? [] : [pl ? `Oczekiwano HTTP ${expectedStatus}, otrzymano: ${main.status ?? none}.` : `Expected HTTP ${expectedStatus}, got ${main.status ?? none}.`];
+    return main.status === expectedStatus ? [] : [tr(lang, { en: `Expected HTTP ${expectedStatus}, got ${main.status ?? none}.`, pl: `Oczekiwano HTTP ${expectedStatus}, otrzymano: ${main.status ?? none}.`, de: `HTTP ${expectedStatus} erwartet, erhalten: ${main.status ?? none}.`, fr: `HTTP ${expectedStatus} attendu, reçu : ${main.status ?? none}.`, es: `Se esperaba HTTP ${expectedStatus}, se obtuvo ${main.status ?? none}.` })];
   if (main.firstStatus !== expectedStatus)
-    return [pl ? `Oczekiwano przekierowania ${expectedStatus}, otrzymano: ${main.firstStatus ?? none}.` : `Expected redirect ${expectedStatus}, got ${main.firstStatus ?? none}.`];
+    return [tr(lang, { en: `Expected redirect ${expectedStatus}, got ${main.firstStatus ?? none}.`, pl: `Oczekiwano przekierowania ${expectedStatus}, otrzymano: ${main.firstStatus ?? none}.`, de: `Weiterleitung ${expectedStatus} erwartet, erhalten: ${main.firstStatus ?? none}.`, fr: `Redirection ${expectedStatus} attendue, reçu : ${main.firstStatus ?? none}.`, es: `Se esperaba una redirección ${expectedStatus}, se obtuvo ${main.firstStatus ?? none}.` })];
   const failures: string[] = [];
   if (expectedLocation && !sameUrl(expectedLocation, main.location ?? "", baseUrl))
-    failures.push(pl ? `Oczekiwano przekierowania na ${expectedLocation}, otrzymano: ${main.location ?? "brak celu"}.` : `Expected redirect to ${expectedLocation}, got ${main.location ?? "no target"}.`);
+    failures.push(tr(lang, { en: `Expected redirect to ${expectedLocation}, got ${main.location ?? "no target"}.`, pl: `Oczekiwano przekierowania na ${expectedLocation}, otrzymano: ${main.location ?? "brak celu"}.`, de: `Weiterleitung nach ${expectedLocation} erwartet, erhalten: ${main.location ?? "kein Ziel"}.`, fr: `Redirection vers ${expectedLocation} attendue, reçu : ${main.location ?? "aucune cible"}.`, es: `Se esperaba una redirección a ${expectedLocation}, se obtuvo ${main.location ?? "sin destino"}.` }));
   if (main.status === undefined || main.status >= 400)
-    failures.push(pl ? `Cel przekierowania zwrócił: ${main.status ?? none}.` : `Redirect target returned ${main.status ?? none}.`);
+    failures.push(tr(lang, { en: `Redirect target returned ${main.status ?? none}.`, pl: `Cel przekierowania zwrócił: ${main.status ?? none}.`, de: `Weiterleitungsziel lieferte ${main.status ?? none}.`, fr: `La cible de la redirection a renvoyé ${main.status ?? none}.`, es: `El destino de la redirección devolvió ${main.status ?? none}.` }));
   return failures;
 }
 
@@ -156,17 +157,16 @@ const MAX_LISTED = 10;
 export function errorFailures(
   found: { jsErrors: string[]; consoleErrors: string[]; failedRequests: string[] },
   ignore: { ignoreJsErrors?: boolean; ignoreConsoleErrors?: boolean; ignoreFailedRequests?: boolean },
-  lang: "pl" | "en" = "en",
+  lang: Language = "en",
 ): string[] {
-  const pl = lang === "pl";
   const list = (label: string, items: string[], ignored?: boolean) =>
     ignored ? [] : [
       ...items.slice(0, MAX_LISTED).map(item => `${label}: ${item}`),
-      ...(items.length > MAX_LISTED ? [`${label}: ${pl ? `i jeszcze ${items.length - MAX_LISTED}` : `+${items.length - MAX_LISTED} more`}`] : []),
+      ...(items.length > MAX_LISTED ? [`${label}: ${tr(lang, { en: `+${items.length - MAX_LISTED} more`, pl: `i jeszcze ${items.length - MAX_LISTED}`, de: `+${items.length - MAX_LISTED} weitere`, fr: `+${items.length - MAX_LISTED} de plus`, es: `+${items.length - MAX_LISTED} más` })}`] : []),
     ];
   return [
-    ...list(pl ? "Błąd JS" : "JS error", found.jsErrors, ignore.ignoreJsErrors),
-    ...list(pl ? "Błąd konsoli" : "Console error", found.consoleErrors, ignore.ignoreConsoleErrors),
-    ...list(pl ? "Nieudane żądanie" : "Failed request", found.failedRequests, ignore.ignoreFailedRequests),
+    ...list(tr(lang, { en: "JS error", pl: "Błąd JS", de: "JS-Fehler", fr: "Erreur JS", es: "Error de JS" }), found.jsErrors, ignore.ignoreJsErrors),
+    ...list(tr(lang, { en: "Console error", pl: "Błąd konsoli", de: "Konsolenfehler", fr: "Erreur de console", es: "Error de consola" }), found.consoleErrors, ignore.ignoreConsoleErrors),
+    ...list(tr(lang, { en: "Failed request", pl: "Nieudane żądanie", de: "Fehlgeschlagene Anfrage", fr: "Requête échouée", es: "Solicitud fallida" }), found.failedRequests, ignore.ignoreFailedRequests),
   ];
 }
