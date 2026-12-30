@@ -1,4 +1,4 @@
-export const languages = ["en", "pl", "de", "fr", "es"] as const;
+export const languages = ["en", "pl", "de", "fr", "es", "pt", "it", "ja", "tr"] as const;
 export type Language = (typeof languages)[number];
 
 /** Picks the text for a language; the type requires every language to be present. */

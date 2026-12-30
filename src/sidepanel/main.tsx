@@ -100,7 +100,7 @@ function dateKey(iso: string): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 function formatSeriesDate(iso: string, language: Language): string {
-  return new Intl.DateTimeFormat(tr(language, { en: "en-GB", pl: "pl-PL", de: "de-DE", fr: "fr-FR", es: "es-ES" }), {
+  return new Intl.DateTimeFormat(tr(language, { en: "en-GB", pl: "pl-PL", de: "de-DE", fr: "fr-FR", es: "es-ES", pt: "pt-BR", ja: "ja-JP", it: "it-IT", tr: "tr-TR" }), {
     year: "numeric",
     month: "short",
     day: "2-digit",
@@ -123,7 +123,7 @@ function formatHistoryValue(metric: HistoryMetric, value: number): string {
   return format(value);
 }
 function metricsVersionWarning(language: Language): string {
-  return tr(language, { en: "These series use different metric versions (total, transfer and CLS are now measured differently), so they are not comparable. Run a new “before” series.", pl: "Serie zmierzono różnymi wersjami metryk (Total, transfer i CLS liczone są teraz inaczej), więc nie są porównywalne. Wykonaj nową serię „przed”.", de: "Diese Serien nutzen verschiedene Metrikversionen (Total, Transfer und CLS werden jetzt anders gemessen) und sind daher nicht vergleichbar. Starte eine neue „Vorher“-Serie.", fr: "Ces séries utilisent des versions de métriques différentes (total, transfert et CLS sont désormais mesurés autrement) et ne sont donc pas comparables. Lancez une nouvelle série « avant ».", es: "Estas series usan versiones de métricas distintas (total, transferencia y CLS ahora se miden de otra forma), así que no son comparables. Ejecuta una nueva serie «antes»." });
+  return tr(language, { en: "These series use different metric versions (total, transfer and CLS are now measured differently), so they are not comparable. Run a new “before” series.", pl: "Serie zmierzono różnymi wersjami metryk (Total, transfer i CLS liczone są teraz inaczej), więc nie są porównywalne. Wykonaj nową serię „przed”.", de: "Diese Serien nutzen verschiedene Metrikversionen (Total, Transfer und CLS werden jetzt anders gemessen) und sind daher nicht vergleichbar. Starte eine neue „Vorher“-Serie.", fr: "Ces séries utilisent des versions de métriques différentes (total, transfert et CLS sont désormais mesurés autrement) et ne sont donc pas comparables. Lancez une nouvelle série « avant ».", es: "Estas series usan versiones de métricas distintas (total, transferencia y CLS ahora se miden de otra forma), así que no son comparables. Ejecuta una nueva serie «antes».", pt: "Essas séries usam versões diferentes das métricas (total, transferência e CLS agora são medidos de outra forma), portanto não são comparáveis. Execute uma nova série “antes”.", ja: "これらのシリーズは指標バージョンが異なるため（合計、転送量、CLS の測定方法が変わりました）比較できません。新しい「変更前」シリーズを実行してください。", it: "Queste serie usano versioni diverse delle metriche (totale, trasferimento e CLS sono ora misurati diversamente) e non sono confrontabili. Esegui una nuova serie “prima”.", tr: "Bu seriler farklı metrik sürümleri kullanıyor (toplam, aktarım ve CLS artık farklı ölçülüyor), bu yüzden karşılaştırılamaz. Yeni bir “önce” serisi çalıştırın." });
 }
 function ContextWarning({ left, right, language }: { left: Series; right: Series; language: Language }) {
   return (
@@ -131,7 +131,7 @@ function ContextWarning({ left, right, language }: { left: Series; right: Series
       <p>
         {seriesMetricsVersion(left) !== seriesMetricsVersion(right)
           ? metricsVersionWarning(language)
-          : tr(language, { en: "These series are not comparable. Differences (before vs after):", pl: "Serie są nieporównywalne. Różnią się (przed vs po):", de: "Diese Serien sind nicht vergleichbar. Unterschiede (vorher vs. nachher):", fr: "Ces séries ne sont pas comparables. Différences (avant vs après) :", es: "Estas series no son comparables. Diferencias (antes vs después):" })}
+          : tr(language, { en: "These series are not comparable. Differences (before vs after):", pl: "Serie są nieporównywalne. Różnią się (przed vs po):", de: "Diese Serien sind nicht vergleichbar. Unterschiede (vorher vs. nachher):", fr: "Ces séries ne sont pas comparables. Différences (avant vs après) :", es: "Estas series no son comparables. Diferencias (antes vs después):", pt: "Essas séries não são comparáveis. Diferenças (antes vs depois):", ja: "これらのシリーズは比較できません。相違点（前 vs 後）:", it: "Queste serie non sono confrontabili. Differenze (prima vs dopo):", tr: "Bu seriler karşılaştırılamaz. Farklar (önce / sonra):" })}
       </p>
       <ul>
         {contextDifferences(left, right, language).map((difference) => (
@@ -154,8 +154,8 @@ function VerdictBanner({ series, reference, smokeRun, language, children }: {
       <div className="verdict-headline">
         <strong>{changeLabel[language][verdict.change]}</strong>
         <span>
-          {tr(language, { en: "Thresholds exceeded", pl: "Przekroczone progi", de: "Überschrittene Grenzwerte", fr: "Seuils dépassés", es: "Umbrales superados" })}: {verdict.exceeded}
-          {verdict.smokeFailed ? (tr(language, { en: " · smoke failed", pl: " · błąd smoke", de: " · Smoke fehlgeschlagen", fr: " · échec smoke", es: " · fallo smoke" })) : ""}
+          {tr(language, { en: "Thresholds exceeded", pl: "Przekroczone progi", de: "Überschrittene Grenzwerte", fr: "Seuils dépassés", es: "Umbrales superados", pt: "Limites excedidos", ja: "超過したしきい値", it: "Soglie superate", tr: "Aşılan eşikler" })}: {verdict.exceeded}
+          {verdict.smokeFailed ? (tr(language, { en: " · smoke failed", pl: " · błąd smoke", de: " · Smoke fehlgeschlagen", fr: " · échec smoke", es: " · fallo smoke", pt: " · falha no smoke", ja: " · スモーク失敗", it: " · smoke fallito", tr: " · smoke başarısız" })) : ""}
         </span>
       </div>
       {children}
@@ -423,6 +423,10 @@ const hintTexts: Record<Language, Record<string, string>> = {
     "Scroll X": "Posición horizontal de desplazamiento en px; normalmente 0.",
     "Scroll Y": "Posición vertical de destino en px; 500 desplaza 500 px desde arriba.",
   },
+  pt: { "Profile name": "Nome local usado para salvar e comparar séries, p. ex. “Pré-produção · início · desktop”. Não é enviado para fora do navegador.", "URLs": "Um endereço http:// ou https:// completo por linha. Cada endereço recebe o número de execuções configurado.", "Engine": "Chrome / CWV renderiza a página inteira e coleta CWV e HAR. HTTP request (fetch) mede apenas a resposta HTTP, sem JS nem CWV. Execute o Lighthouse manualmente no DevTools.", "Runs": "Tentativas medidas após o aquecimento; padrão 21. Mais tentativas reduzem o efeito de valores isolados, mas alongam o teste.", "Aggregate": "Valor informado para a série. P50 e mediana são equivalentes; P75 significa que 75% foram tão rápidas ou mais; P90, 90%. Percentis altos mostram a cauda lenta.", "Disable cache": "Cada execução baixa os recursos sem o cache do Chrome. Ative para comparar deploys; desative apenas para testar visitas repetidas.", "Custom User-Agent": "Valor completo do cabeçalho, p. ex. Mozilla/5.0 (...). Vazio = Chrome padrão. Pode acionar uma variante móvel ou teste A/B no servidor.", "Blocked URL patterns": "Um padrão por linha, p. ex. *://www.googletagmanager.com/*. Bloqueie só o irrelevante; bloquear fontes ou APIs distorce o resultado.", "Interactions": "O INP exige clique, toque ou teclado. Adicione ao menos um clique; wait e scroll não geram INP. A aba de teste vem brevemente para o primeiro plano. As ações rodam em toda tentativa: evite passos com efeito permanente (enviar formulário, comprar).", "Interval between runs (ms)": "Pausa após cada execução em milissegundos; padrão 1500. Valor ≥ 0; 3000 reduz o risco de limite de requisições.", "Test timeout (ms)": "Duração máxima de um carregamento ou requisição em ms; mínimo 1000, padrão 30000.", "Warm-up runs": "Tentativas não medidas antes da série, de 0 a 10. Estabilizam a partida a frio e não entram na mediana ou no percentil.", "Viewport width": "Largura em pixels CSS; mínimo 100, padrão 1366. Móvel: p. ex. 390. Ajuste junto com a altura e o DPR.", "Viewport height": "Altura em pixels CSS; mínimo 100, padrão 768. Móvel: p. ex. 844.", "DPR scale": "Device Pixel Ratio, sem unidade. 1 para desktop; 2 para Retina e a maioria dos celulares, 3 para telas muito densas.", "Mobile mode": "Ativa a emulação móvel do Chrome. Desativado por padrão. Use com viewport 390×844 e DPR 2 ou 3.", "CPU ×": "Multiplicador de lentidão da CPU no Chrome (não é porcentagem). 1 = sem redução; 4 = JavaScript cerca de 4× mais lento. Inteiros a partir de 1.", "Download kbps": "Limite de download em kilobits por segundo. 0 = sem limite (padrão); 1600 kbps ≈ 1,6 Mb/s. Somente no teste do Chrome.", "Upload kbps": "Limite de upload em kilobits por segundo. 0 = sem limite (padrão). Somente no teste do Chrome.", "Latency ms": "Latência de rede artificial em milissegundos, padrão 0. 150 ms simula uma conexão mais lenta. Somente no teste do Chrome.", "CPU / network throttling (optional)": "Simulação opcional das condições do usuário. CPU é um multiplicador; rede em kbps e latência em ms.", "Thresholds (ms)": "Limites de qualidade: tempos em ms e regressão em %. Vazio desativa o limite; ultrapassar faz a série falhar.", "Total": "Tempo total máximo em ms (no Chrome: navegação até o evento load, sem interações); 3000 alerta acima de 3 s.", "TTFB": "Tempo máximo até o primeiro byte em ms; 800 alerta acima de 0,8 s.", "LCP": "Largest Contentful Paint máximo em ms; 2500 é o limite recomendado de 2,5 s.", "Regression %": "Piora máxima de Total em relação à referência, em %. Só alerta se a diferença em ms também superar o ruído de medição.", "Series to retain": "Número de séries recentes mantidas localmente, de 1 a 1000. Limita o tamanho do IndexedDB e dos artefatos.", "CSS selector": "Seletor CSS do elemento a clicar, p. ex. button#cookie-accept. Deve apontar para o elemento interativo.", "Timeout ms": "Espera pelo elemento em ms, p. ex. 3000. Com 0 é feita uma única tentativa imediata.", "Scroll X": "Posição horizontal de rolagem em px; normalmente 0.", "Scroll Y": "Posição vertical de destino em px; 500 rola 500 px a partir do topo." },
+  ja: { "Profile name": "シリーズの保存と比較に使うローカル名（例:「ステージング · トップ · デスクトップ」）。ブラウザー外には送信されません。", "URLs": "1 行に 1 つ、http:// または https:// から始まる完全なアドレス。各アドレスが指定回数実行されます。", "Engine": "Chrome / CWV はページを完全に描画し、CWV と HAR を取得します。HTTP request (fetch) は HTTP 応答のみを測定し、JS と CWV はありません。Lighthouse は DevTools から手動で実行してください。", "Runs": "ウォームアップ後に測定する回数（既定 21）。多いほど外れ値の影響は減りますが、時間がかかります。", "Aggregate": "シリーズ全体の代表値。P50 は中央値と同じです。P75 は 75% の実行がその値以下、P90 は 90% です。高いパーセンタイルほど遅い側が分かります。", "Disable cache": "毎回 Chrome のキャッシュを使わずに読み込みます。デプロイの比較では有効にし、再訪問を調べる場合のみ無効にしてください。", "Custom User-Agent": "ヘッダーの完全な値（例: Mozilla/5.0 (...)）。空欄は Chrome の既定値。モバイル版やサーバー側の A/B テストが切り替わることがあります。", "Blocked URL patterns": "1 行に 1 パターン（例: *://www.googletagmanager.com/*）。無関係なものだけをブロックしてください。フォントや API を止めると結果が歪みます。", "Interactions": "INP にはクリック、タップ、キー操作が必要です。クリックを 1 つ以上追加してください（wait と scroll では発生しません）。テストタブは一時的に前面に出ます。操作は毎回実行されるため、送信や購入など影響が残る手順は避けてください。", "Interval between runs (ms)": "各実行後の待機時間（ミリ秒、既定 1500）。0 以上。3000 にするとレート制限の危険が減ります。", "Test timeout (ms)": "1 回の読み込みまたはリクエストの最長時間 (ms)。最小 1000、既定 30000。", "Warm-up runs": "シリーズ前の測定しない実行（0〜10）。コールドスタートを安定させ、中央値やパーセンタイルには含まれません。", "Viewport width": "CSS ピクセル単位の幅。最小 100、既定 1366。モバイル例: 390。高さと DPR と合わせて設定します。", "Viewport height": "CSS ピクセル単位の高さ。最小 100、既定 768。モバイル例: 844。", "DPR scale": "Device Pixel Ratio（単位なし）。デスクトップは 1、Retina や多くのスマートフォンは 2、高密度画面は 3。", "Mobile mode": "Chrome のモバイル端末エミュレーションを有効にします。既定は無効。390×844、DPR 2 または 3 と併用します。", "CPU ×": "Chrome の CPU 減速倍率（％ではありません）。1 は減速なし、4 で JavaScript が約 4 倍遅くなります。1 以上の整数。", "Download kbps": "下り速度の上限（kbps）。0 は無制限（既定）。1600 kbps ≈ 1.6 Mb/s。Chrome テストのみ。", "Upload kbps": "上り速度の上限（kbps）。0 は無制限（既定）。Chrome テストのみ。", "Latency ms": "人工的なネットワーク遅延（ミリ秒、既定 0）。150 ms で遅い回線を再現します。Chrome テストのみ。", "CPU / network throttling (optional)": "利用者環境の任意シミュレーション。CPU は倍率、回線は kbps、遅延は ms です。", "Thresholds (ms)": "品質の上限。時間は ms、性能低下は %。空欄は無効。超えるとシリーズは不合格になります。", "Total": "合計時間の上限 (ms)（Chrome では操作を除く load イベントまで）。3000 なら 3 秒超で警告します。", "TTFB": "最初の 1 バイトまでの上限 (ms)。800 なら 0.8 秒超で警告します。", "LCP": "Largest Contentful Paint の上限 (ms)。2500 は推奨値の 2.5 秒です。", "Regression %": "基準に対する Total の悪化の許容値 (%)。ms の差が測定誤差も超える場合にのみ警告します。", "Series to retain": "ローカルに保持する最新シリーズ数（1〜1000）。IndexedDB と保存ファイルの容量を抑えます。", "CSS selector": "クリックする要素の CSS セレクター（例: button#cookie-accept）。操作可能な要素そのものを指定してください。", "Timeout ms": "要素が現れるまでの待機時間 (ms)。例: 3000。0 は即時に 1 回だけ試します。", "Scroll X": "横スクロールの目標位置 (px)。通常は 0。", "Scroll Y": "縦スクロールの目標位置 (px)。500 は上から 500 px 移動します。" },
+  it: { "Profile name": "Nome locale per salvare e confrontare le serie, es. “Pre-produzione · home · desktop”. Non viene inviato fuori dal browser.", "URLs": "Un indirizzo http:// o https:// completo per riga. Ogni indirizzo riceve il numero di esecuzioni impostato.", "Engine": "Chrome / CWV esegue il rendering completo e raccoglie CWV e HAR. HTTP request (fetch) misura solo la risposta HTTP, senza JS né CWV. Avvia Lighthouse a mano dai DevTools.", "Runs": "Tentativi misurati dopo il riscaldamento; predefinito 21. Più tentativi riducono l’effetto dei valori anomali ma allungano il test.", "Aggregate": "Valore riportato per la serie. P50 e mediana coincidono; P75 significa che il 75% è stato altrettanto veloce o più; P90 il 90%. I percentili alti mostrano la coda lenta.", "Disable cache": "Ogni esecuzione scarica le risorse senza la cache di Chrome. Attivalo per confrontare i deploy; disattivalo solo per testare visite ripetute.", "Custom User-Agent": "Valore completo dell’intestazione, es. Mozilla/5.0 (...). Vuoto = Chrome predefinito. Può attivare una variante mobile o un test A/B lato server.", "Blocked URL patterns": "Un pattern per riga, es. *://www.googletagmanager.com/*. Blocca solo ciò che è irrilevante; bloccare font o API falsa il risultato.", "Interactions": "INP richiede clic, tocco o tastiera. Aggiungi almeno un clic; wait e scroll non generano INP. La scheda di test passa brevemente in primo piano. Le azioni girano a ogni tentativo: evita passi con effetti permanenti (invio moduli, acquisti).", "Interval between runs (ms)": "Pausa dopo ogni esecuzione in millisecondi; predefinito 1500. Valore ≥ 0; 3000 riduce il rischio di limiti di richieste.", "Test timeout (ms)": "Durata massima di un caricamento o di una richiesta in ms; minimo 1000, predefinito 30000.", "Warm-up runs": "Tentativi non misurati prima della serie, da 0 a 10. Stabilizzano l’avvio a freddo e non entrano in mediana o percentile.", "Viewport width": "Larghezza in pixel CSS; minimo 100, predefinito 1366. Mobile: es. 390. Impostala insieme ad altezza e DPR.", "Viewport height": "Altezza in pixel CSS; minimo 100, predefinito 768. Mobile: es. 844.", "DPR scale": "Device Pixel Ratio, senza unità. 1 per desktop; 2 per Retina e la maggior parte dei telefoni, 3 per schermi molto densi.", "Mobile mode": "Attiva l’emulazione mobile di Chrome. Disattivata per impostazione predefinita. Usala con viewport 390×844 e DPR 2 o 3.", "CPU ×": "Fattore di rallentamento della CPU in Chrome (non una percentuale). 1 = nessuno; 4 = JavaScript circa 4× più lento. Interi da 1.", "Download kbps": "Limite di download in kilobit al secondo. 0 = nessun limite (predefinito); 1600 kbps ≈ 1,6 Mb/s. Solo test Chrome.", "Upload kbps": "Limite di upload in kilobit al secondo. 0 = nessun limite (predefinito). Solo test Chrome.", "Latency ms": "Latenza di rete artificiale in millisecondi, predefinita 0. 150 ms simula una connessione più lenta. Solo test Chrome.", "CPU / network throttling (optional)": "Simulazione facoltativa delle condizioni dell’utente. La CPU è un fattore; rete in kbps, latenza in ms.", "Thresholds (ms)": "Soglie di qualità: tempi in ms, regressione in %. Campo vuoto: soglia disattivata; superarla fa fallire la serie.", "Total": "Tempo totale massimo in ms (in Chrome: navigazione fino all’evento load, senza interazioni); 3000 avvisa oltre 3 s.", "TTFB": "Tempo massimo al primo byte in ms; 800 avvisa oltre 0,8 s.", "LCP": "Largest Contentful Paint massimo in ms; 2500 è la soglia consigliata di 2,5 s.", "Regression %": "Peggioramento massimo di Total rispetto al riferimento, in %. Avvisa solo se la differenza in ms supera anche il rumore di misura.", "Series to retain": "Numero di serie recenti conservate in locale, da 1 a 1000. Limita le dimensioni di IndexedDB e degli artefatti.", "CSS selector": "Selettore CSS dell’elemento da cliccare, es. button#cookie-accept. Deve puntare all’elemento interattivo.", "Timeout ms": "Attesa dell’elemento in ms, es. 3000. Con 0 viene fatto un solo tentativo immediato.", "Scroll X": "Posizione di scorrimento orizzontale in px; di solito 0.", "Scroll Y": "Posizione verticale di destinazione in px; 500 scorre di 500 px dall’alto." },
+  tr: { "Profile name": "Serileri kaydedip karşılaştırmak için yerel ad, örn. “Ön üretim · ana sayfa · masaüstü”. Tarayıcı dışına gönderilmez.", "URLs": "Her satıra bir tam http:// veya https:// adresi. Her adres ayarlanan sayıda çalıştırılır.", "Engine": "Chrome / CWV sayfayı tam olarak işler, CWV ve HAR toplar. HTTP request (fetch) yalnızca HTTP yanıtını ölçer, JS ve CWV yoktur. Lighthouse’u DevTools’tan elle çalıştırın.", "Runs": "Isınmadan sonra ölçülen deneme sayısı; varsayılan 21. Daha çok deneme aykırı değerlerin etkisini azaltır ama testi uzatır.", "Aggregate": "Seri için bildirilen değer. P50 ile medyan aynıdır; P75, çalıştırmaların %75’inin bu kadar veya daha hızlı olduğu anlamına gelir; P90 için %90. Yüksek yüzdelikler yavaş kuyruğu gösterir.", "Disable cache": "Her çalıştırma kaynakları Chrome önbelleği olmadan indirir. Dağıtımları karşılaştırmak için açın; yalnızca tekrar ziyaretleri test ederken kapatın.", "Custom User-Agent": "Başlığın tam değeri, örn. Mozilla/5.0 (...). Boşsa varsayılan Chrome. Mobil sürümü veya sunucu tarafı A/B testini tetikleyebilir.", "Blocked URL patterns": "Her satıra bir kalıp, örn. *://www.googletagmanager.com/*. Yalnızca ilgisiz kaynakları engelleyin; yazı tipi veya API engellemek sonucu bozar.", "Interactions": "INP için tıklama, dokunma veya klavye gerekir. En az bir tıklama ekleyin; wait ve scroll INP üretmez. Test sekmesi kısa süre öne gelir. Eylemler her denemede çalışır: kalıcı etkisi olan adımlardan kaçının (form gönderme, satın alma).", "Interval between runs (ms)": "Her çalıştırmadan sonra milisaniye cinsinden bekleme; varsayılan 1500. Değer ≥ 0; 3000 istek sınırı riskini azaltır.", "Test timeout (ms)": "Tek bir yükleme veya isteğin en uzun süresi (ms); en az 1000, varsayılan 30000.", "Warm-up runs": "Seriden önce ölçülmeyen denemeler, 0–10. Soğuk başlangıcı dengeler, medyana veya yüzdeliğe katılmaz.", "Viewport width": "CSS pikseli cinsinden genişlik; en az 100, varsayılan 1366. Mobil örneği: 390. Yükseklik ve DPR ile birlikte ayarlayın.", "Viewport height": "CSS pikseli cinsinden yükseklik; en az 100, varsayılan 768. Mobil örneği: 844.", "DPR scale": "Device Pixel Ratio, birimsiz. Masaüstü için 1; Retina ve çoğu telefon için 2, çok yoğun ekranlar için 3.", "Mobile mode": "Chrome mobil cihaz öykünmesini açar. Varsayılan: kapalı. 390×844 görünüm ve DPR 2 veya 3 ile kullanın.", "CPU ×": "Chrome CPU yavaşlatma çarpanı (yüzde değil). 1 = yavaşlatma yok; 4 = JavaScript yaklaşık 4× yavaş. 1’den başlayan tam sayılar.", "Download kbps": "Saniyede kilobit cinsinden indirme sınırı. 0 = sınırsız (varsayılan); 1600 kbps ≈ 1,6 Mb/s. Yalnızca Chrome testi.", "Upload kbps": "Saniyede kilobit cinsinden yükleme sınırı. 0 = sınırsız (varsayılan). Yalnızca Chrome testi.", "Latency ms": "Milisaniye cinsinden yapay ağ gecikmesi, varsayılan 0. 150 ms daha yavaş bir bağlantıyı taklit eder. Yalnızca Chrome testi.", "CPU / network throttling (optional)": "Kullanıcı koşullarının isteğe bağlı taklidi. CPU bir çarpandır; ağ kbps, gecikme ms cinsindendir.", "Thresholds (ms)": "Kalite sınırları: süreler ms, gerileme %. Boş alan eşiği kapatır; aşılması seriyi başarısız yapar.", "Total": "En uzun toplam süre (ms) (Chrome’da: etkileşimler hariç load olayına kadar gezinme); 3000 ise 3 sn üzerinde uyarır.", "TTFB": "İlk bayta kadar en uzun süre (ms); 800 ise 0,8 sn üzerinde uyarır.", "LCP": "En büyük Largest Contentful Paint (ms); 2500 önerilen 2,5 sn eşiğidir.", "Regression %": "Referansa göre Total için izin verilen en büyük kötüleşme (%). Yalnızca ms farkı ölçüm gürültüsünü de aşarsa uyarır.", "Series to retain": "Yerel olarak saklanan en yeni seri sayısı, 1–1000. IndexedDB ve dosya boyutunu sınırlar.", "CSS selector": "Tıklanacak öğenin CSS seçicisi, örn. button#cookie-accept. Etkileşimli öğeyi göstermelidir.", "Timeout ms": "Öğe için bekleme süresi (ms), örn. 3000. 0 tek bir anlık deneme yapar.", "Scroll X": "Yatay kaydırma hedefi (px); genellikle 0.", "Scroll Y": "Dikey kaydırma hedefi (px); 500 üstten 500 px kaydırır." },
 };
 
 /** Hints are looked up by the visible label, so key each language's texts by its own labels. */
@@ -493,6 +497,10 @@ function ComparisonTable({
       de: ["Metrik", "Vorher", "Nachher", "Differenz"],
       fr: ["Métrique", "Avant", "Après", "Différence"],
       es: ["Métrica", "Antes", "Después", "Diferencia"],
+  pt: ["Métrica", "Antes", "Depois", "Diferença"],
+  ja: ["指標", "前", "後", "差"],
+  it: ["Metrica", "Prima", "Dopo", "Differenza"],
+  tr: ["Metrik", "Önce", "Sonra", "Fark"],
     });
   return (
     <div
@@ -500,7 +508,7 @@ function ComparisonTable({
       tabIndex={0}
       role="region"
       aria-label={
-        tr(language, { en: "Result comparison", pl: "Porównanie wyników", de: "Ergebnisvergleich", fr: "Comparaison des résultats", es: "Comparación de resultados" })
+        tr(language, { en: "Result comparison", pl: "Porównanie wyników", de: "Ergebnisvergleich", fr: "Comparaison des résultats", es: "Comparación de resultados", pt: "Comparação de resultados", ja: "結果の比較", it: "Confronto dei risultati", tr: "Sonuç karşılaştırması" })
       }
     >
       <table>
@@ -533,7 +541,7 @@ function ComparisonTable({
                   className={tone ? `comparison-${tone}` : ""}
                   title={
                     tone === "unchanged"
-                      ? tr(language, { en: "Within measurement noise", pl: "W granicach szumu pomiaru", de: "Im Messrauschen", fr: "Dans le bruit de mesure", es: "Dentro del ruido de medición" })
+                      ? tr(language, { en: "Within measurement noise", pl: "W granicach szumu pomiaru", de: "Im Messrauschen", fr: "Dans le bruit de mesure", es: "Dentro del ruido de medición", pt: "Dentro do ruído de medição", ja: "測定誤差の範囲内", it: "Entro il rumore di misura", tr: "Ölçüm gürültüsü içinde" })
                       : undefined
                   }
                 >
@@ -545,7 +553,7 @@ function ComparisonTable({
         </tbody>
       </table>
       <small>
-        {tr(language, { en: "Value colour: green — good, amber — needs improvement, red — poor (CWV thresholds). Difference colour: green — improvement, red — regression, none — within run-to-run noise.", pl: "Kolor wartości: zielony — dobry, bursztynowy — wymaga poprawy, czerwony — słaby (progi CWV). Kolor różnicy: zielony — poprawa, czerwony — regresja, bez koloru — w granicach rozrzutu runów.", de: "Wertfarbe: Grün – gut, Gelb – verbesserungsbedürftig, Rot – schlecht (CWV-Grenzwerte). Differenzfarbe: Grün – Verbesserung, Rot – Regression, ohne – innerhalb der Streuung zwischen Läufen.", fr: "Couleur des valeurs : vert — bon, ambre — à améliorer, rouge — médiocre (seuils CWV). Couleur des différences : vert — amélioration, rouge — régression, aucune — dans la variation entre exécutions.", es: "Color del valor: verde, bueno; ámbar, mejorable; rojo, deficiente (umbrales CWV). Color de la diferencia: verde, mejora; rojo, regresión; sin color, dentro de la variación entre ejecuciones." })}
+        {tr(language, { en: "Value colour: green — good, amber — needs improvement, red — poor (CWV thresholds). Difference colour: green — improvement, red — regression, none — within run-to-run noise.", pl: "Kolor wartości: zielony — dobry, bursztynowy — wymaga poprawy, czerwony — słaby (progi CWV). Kolor różnicy: zielony — poprawa, czerwony — regresja, bez koloru — w granicach rozrzutu runów.", de: "Wertfarbe: Grün – gut, Gelb – verbesserungsbedürftig, Rot – schlecht (CWV-Grenzwerte). Differenzfarbe: Grün – Verbesserung, Rot – Regression, ohne – innerhalb der Streuung zwischen Läufen.", fr: "Couleur des valeurs : vert — bon, ambre — à améliorer, rouge — médiocre (seuils CWV). Couleur des différences : vert — amélioration, rouge — régression, aucune — dans la variation entre exécutions.", es: "Color del valor: verde, bueno; ámbar, mejorable; rojo, deficiente (umbrales CWV). Color de la diferencia: verde, mejora; rojo, regresión; sin color, dentro de la variación entre ejecuciones.", pt: "Cor do valor: verde — bom, âmbar — precisa melhorar, vermelho — ruim (limites CWV). Cor da diferença: verde — melhoria, vermelho — regressão, sem cor — dentro da variação entre execuções.", ja: "値の色: 緑＝良好、黄＝改善が必要、赤＝不良（CWV のしきい値）。差の色: 緑＝改善、赤＝低下、無色＝実行ごとのばらつきの範囲内。", it: "Colore del valore: verde — buono, ambra — da migliorare, rosso — scarso (soglie CWV). Colore della differenza: verde — miglioramento, rosso — regressione, nessuno — entro la variazione tra esecuzioni.", tr: "Değer rengi: yeşil — iyi, kehribar — geliştirilmeli, kırmızı — zayıf (CWV eşikleri). Fark rengi: yeşil — iyileşme, kırmızı — gerileme, renksiz — çalıştırmalar arası sapma içinde." })}
       </small>
     </div>
   );
@@ -744,7 +752,7 @@ function App() {
   const save = async () => {
     await db.profiles.put(profile);
     await reload();
-    toast(tr(lang, { en: "Profile saved.", pl: "Profil zapisany.", de: "Profil gespeichert.", fr: "Profil enregistré.", es: "Perfil guardado." }));
+    toast(tr(lang, { en: "Profile saved.", pl: "Profil zapisany.", de: "Profil gespeichert.", fr: "Profil enregistré.", es: "Perfil guardado.", pt: "Perfil salvo.", ja: "プロファイルを保存しました。", it: "Profilo salvato.", tr: "Profil kaydedildi." }));
   };
   const estimate = useMemo(() => {
     const measured = series.find((item) => item.profileId === profile.id && item.profileSnapshot.engine === profile.engine)
@@ -764,7 +772,7 @@ function App() {
     setSubmitted(true);
     setRunError("");
     if (Object.keys(profileErrors(profile, lang)).length) {
-      setRunError(tr(lang, { en: "Fix the fields marked above.", pl: "Popraw pola oznaczone powyżej.", de: "Korrigiere die oben markierten Felder.", fr: "Corrigez les champs signalés ci-dessus.", es: "Corrige los campos marcados arriba." }));
+      setRunError(tr(lang, { en: "Fix the fields marked above.", pl: "Popraw pola oznaczone powyżej.", de: "Korrigiere die oben markierten Felder.", fr: "Corrigez les champs signalés ci-dessus.", es: "Corrige los campos marcados arriba.", pt: "Corrija os campos marcados acima.", ja: "上で示された項目を修正してください。", it: "Correggi i campi evidenziati sopra.", tr: "Yukarıda işaretli alanları düzeltin." }));
       return;
     }
     const response = await startJob({
@@ -785,7 +793,7 @@ function App() {
       type: "start-selector-picker",
     })) as { ok: boolean; error?: string };
     if (!response.ok) {
-      setPickError(tr(lang, { en: "Could not start picking: no accessible web page tab.", pl: response.error ?? "", de: "Auswahl nicht möglich: kein zugänglicher Webseiten-Tab.", fr: "Impossible de lancer la sélection : aucun onglet web accessible.", es: "No se pudo iniciar la selección: no hay una pestaña web accesible." }));
+      setPickError(tr(lang, { en: "Could not start picking: no accessible web page tab.", pl: response.error ?? "", de: "Auswahl nicht möglich: kein zugänglicher Webseiten-Tab.", fr: "Impossible de lancer la sélection : aucun onglet web accessible.", es: "No se pudo iniciar la selección: no hay una pestaña web accesible.", pt: "Não foi possível iniciar a seleção: nenhuma aba de página acessível.", ja: "選択を開始できません。アクセスできるウェブページのタブがありません。", it: "Impossibile avviare la selezione: nessuna scheda web accessibile.", tr: "Seçim başlatılamadı: erişilebilir bir web sayfası sekmesi yok." }));
       return;
     }
     setPickError("");
@@ -796,7 +804,7 @@ function App() {
       type: "use-current-url",
     })) as { ok: boolean; url?: string; error?: string };
     if (!response.ok || !response.url) {
-      setUrlError(tr(lang, { en: "The current tab has no http:// or https:// address.", pl: response.error ?? "", de: "Der aktuelle Tab hat keine http://- oder https://-Adresse.", fr: "L’onglet actuel n’a pas d’adresse http:// ou https://.", es: "La pestaña actual no tiene una dirección http:// o https://." }));
+      setUrlError(tr(lang, { en: "The current tab has no http:// or https:// address.", pl: response.error ?? "", de: "Der aktuelle Tab hat keine http://- oder https://-Adresse.", fr: "L’onglet actuel n’a pas d’adresse http:// ou https://.", es: "La pestaña actual no tiene una dirección http:// o https://.", pt: "A aba atual não tem um endereço http:// ou https://.", ja: "現在のタブに http:// または https:// のアドレスがありません。", it: "La scheda corrente non ha un indirizzo http:// o https://.", tr: "Geçerli sekmenin http:// veya https:// adresi yok." }));
       return;
     }
     setUrlError("");
@@ -816,7 +824,7 @@ function App() {
     setChecks([]);
     setPickError("");
     if (!selectors.length) {
-      setPickError(tr(lang, { en: "No selectors to validate — add a click step.", pl: "Brak selektorów do sprawdzenia — dodaj krok click.", de: "Keine Selektoren zu prüfen – füge einen Klickschritt hinzu.", fr: "Aucun sélecteur à vérifier — ajoutez une étape de clic.", es: "No hay selectores que validar: añade un paso de clic." }));
+      setPickError(tr(lang, { en: "No selectors to validate — add a click step.", pl: "Brak selektorów do sprawdzenia — dodaj krok click.", de: "Keine Selektoren zu prüfen – füge einen Klickschritt hinzu.", fr: "Aucun sélecteur à vérifier — ajoutez une étape de clic.", es: "No hay selectores que validar: añade un paso de clic.", pt: "Não há seletores para validar — adicione um passo de clique.", ja: "確認するセレクターがありません。クリック手順を追加してください。", it: "Nessun selettore da verificare: aggiungi un passo di clic.", tr: "Doğrulanacak seçici yok — bir tıklama adımı ekleyin." }));
       return;
     }
     const result = (await chrome.runtime.sendMessage({
@@ -845,7 +853,7 @@ function App() {
       setProfile(imported);
       setImportError("");
     } catch {
-      setImportError(tr(lang, { en: "Invalid profile JSON file.", pl: "Nieprawidłowy plik profilu JSON.", de: "Ungültige Profil-JSON-Datei.", fr: "Fichier JSON de profil non valide.", es: "Archivo JSON de perfil no válido." }));
+      setImportError(tr(lang, { en: "Invalid profile JSON file.", pl: "Nieprawidłowy plik profilu JSON.", de: "Ungültige Profil-JSON-Datei.", fr: "Fichier JSON de profil non valide.", es: "Archivo JSON de perfil no válido.", pt: "Arquivo JSON de perfil inválido.", ja: "プロファイルの JSON ファイルが無効です。", it: "File JSON del profilo non valido.", tr: "Geçersiz profil JSON dosyası." }));
     }
   };
   const duplicateProfile = () => {
@@ -863,7 +871,7 @@ function App() {
     if (item.id === profile.id) setProfile(blank);
     await removeWithUndo(
       lang,
-      tr(lang, { en: `Profile “${item.name}” deleted.`, pl: `Usunięto profil „${item.name}”.`, de: `Profil „${item.name}“ gelöscht.`, fr: `Profil « ${item.name} » supprimé.`, es: `Perfil «${item.name}» eliminado.` }),
+      tr(lang, { en: `Profile “${item.name}” deleted.`, pl: `Usunięto profil „${item.name}”.`, de: `Profil „${item.name}“ gelöscht.`, fr: `Profil « ${item.name} » supprimé.`, es: `Perfil «${item.name}» eliminado.`, pt: `Perfil “${item.name}” excluído.`, ja: `プロファイル「${item.name}」を削除しました。`, it: `Profilo “${item.name}” eliminato.`, tr: `“${item.name}” profili silindi.` }),
       () => db.profiles.delete(item.id),
       async () => {
         await db.profiles.put(item);
@@ -933,7 +941,7 @@ function App() {
   const applyRetention = async () => {
     if (!validRetention) {
       setRetentionError(
-        tr(lang, { en: "Enter a whole number from 1 to 1000. No results were deleted.", pl: "Podaj pełną liczbę od 1 do 1000. Wyniki nie zostały usunięte.", de: "Gib eine ganze Zahl von 1 bis 1000 ein. Es wurden keine Ergebnisse gelöscht.", fr: "Saisissez un entier de 1 à 1000. Aucun résultat n’a été supprimé.", es: "Introduce un número entero entre 1 y 1000. No se eliminó ningún resultado." }),
+        tr(lang, { en: "Enter a whole number from 1 to 1000. No results were deleted.", pl: "Podaj pełną liczbę od 1 do 1000. Wyniki nie zostały usunięte.", de: "Gib eine ganze Zahl von 1 bis 1000 ein. Es wurden keine Ergebnisse gelöscht.", fr: "Saisissez un entier de 1 à 1000. Aucun résultat n’a été supprimé.", es: "Introduce un número entero entre 1 y 1000. No se eliminó ningún resultado.", pt: "Digite um número inteiro de 1 a 1000. Nenhum resultado foi excluído.", ja: "1〜1000 の整数を入力してください。結果は削除されていません。", it: "Inserisci un intero da 1 a 1000. Nessun risultato è stato eliminato.", tr: "1 ile 1000 arasında bir tam sayı girin. Hiçbir sonuç silinmedi." }),
       );
       return;
     }
@@ -941,11 +949,11 @@ function App() {
       await chrome.storage.local.set({ retention });
       const removed = await db.series.prune(retention);
       setRetentionError("");
-      toast(tr(lang, { en: `Retention applied. Series deleted: ${removed}.`, pl: `Retencja zastosowana. Usunięte serie: ${removed}.`, de: `Aufbewahrung angewendet. Gelöschte Serien: ${removed}.`, fr: `Rétention appliquée. Séries supprimées : ${removed}.`, es: `Retención aplicada. Series eliminadas: ${removed}.` }));
+      toast(tr(lang, { en: `Retention applied. Series deleted: ${removed}.`, pl: `Retencja zastosowana. Usunięte serie: ${removed}.`, de: `Aufbewahrung angewendet. Gelöschte Serien: ${removed}.`, fr: `Rétention appliquée. Séries supprimées : ${removed}.`, es: `Retención aplicada. Series eliminadas: ${removed}.`, pt: `Retenção aplicada. Séries excluídas: ${removed}.`, ja: `保持数を適用しました。削除したシリーズ: ${removed}。`, it: `Conservazione applicata. Serie eliminate: ${removed}.`, tr: `Saklama sınırı uygulandı. Silinen seri sayısı: ${removed}.` }));
       await reload();
     } catch (error) {
       setRetentionError(
-        tr(lang, { en: `Could not apply retention: ${String(error)}`, pl: `Nie udało się zastosować retencji: ${String(error)}`, de: `Aufbewahrung konnte nicht angewendet werden: ${String(error)}`, fr: `Impossible d’appliquer la rétention : ${String(error)}`, es: `No se pudo aplicar la retención: ${String(error)}` }),
+        tr(lang, { en: `Could not apply retention: ${String(error)}`, pl: `Nie udało się zastosować retencji: ${String(error)}`, de: `Aufbewahrung konnte nicht angewendet werden: ${String(error)}`, fr: `Impossible d’appliquer la rétention : ${String(error)}`, es: `No se pudo aplicar la retención: ${String(error)}`, pt: `Não foi possível aplicar a retenção: ${String(error)}`, ja: `保持数を適用できませんでした: ${String(error)}`, it: `Impossibile applicare la conservazione: ${String(error)}`, tr: `Saklama sınırı uygulanamadı: ${String(error)}` }),
       );
     }
   };
@@ -1017,7 +1025,7 @@ function App() {
       </header>
       <div className="workspace">
         <nav>
-          <small>{tr(lang, { en: "WORKSPACE", pl: "OBSZAR ROBOCZY", de: "ARBEITSBEREICH", fr: "ESPACE DE TRAVAIL", es: "ESPACIO DE TRABAJO" })}</small>
+          <small>{tr(lang, { en: "WORKSPACE", pl: "OBSZAR ROBOCZY", de: "ARBEITSBEREICH", fr: "ESPACE DE TRAVAIL", es: "ESPACIO DE TRABAJO", pt: "ÁREA DE TRABALHO", ja: "ワークスペース", it: "AREA DI LAVORO", tr: "ÇALIŞMA ALANI" })}</small>
           <button
             className={tab === "profile" ? "active" : ""}
             onClick={() => setTab("profile")}
@@ -1067,10 +1075,10 @@ function App() {
               <button
                 onClick={() => void useCurrentUrl()}
                 title={
-                  tr(lang, { en: "Add the active http(s) tab URL.", pl: "Dodaj adres aktywnej karty http(s).", de: "URL des aktiven http(s)-Tabs hinzufügen.", fr: "Ajouter l’URL de l’onglet http(s) actif.", es: "Añadir la URL de la pestaña http(s) activa." })
+                  tr(lang, { en: "Add the active http(s) tab URL.", pl: "Dodaj adres aktywnej karty http(s).", de: "URL des aktiven http(s)-Tabs hinzufügen.", fr: "Ajouter l’URL de l’onglet http(s) actif.", es: "Añadir la URL de la pestaña http(s) activa.", pt: "Adicionar a URL da aba http(s) ativa.", ja: "アクティブな http(s) タブの URL を追加します。", it: "Aggiungi l’URL della scheda http(s) attiva.", tr: "Etkin http(s) sekmesinin URL’sini ekle." })
                 }
               >
-                ⌁ {tr(lang, { en: "Use current page", pl: "Użyj bieżącej strony", de: "Aktuelle Seite verwenden", fr: "Utiliser la page actuelle", es: "Usar la página actual" })}
+                ⌁ {tr(lang, { en: "Use current page", pl: "Użyj bieżącej strony", de: "Aktuelle Seite verwenden", fr: "Utiliser la page actuelle", es: "Usar la página actual", pt: "Usar página atual", ja: "現在のページを使う", it: "Usa la pagina corrente", tr: "Geçerli sayfayı kullan" })}
               </button>
             </div>
             <FieldError message={urlError} />
@@ -1358,7 +1366,7 @@ function App() {
               <input
                 value={profile.userAgent ?? ""}
                 placeholder={
-                  tr(lang, { en: "Default Chrome", pl: "Domyślny Chrome", de: "Chrome-Standard", fr: "Chrome par défaut", es: "Chrome predeterminado" })
+                  tr(lang, { en: "Default Chrome", pl: "Domyślny Chrome", de: "Chrome-Standard", fr: "Chrome par défaut", es: "Chrome predeterminado", pt: "Chrome padrão", ja: "Chrome の既定", it: "Chrome predefinito", tr: "Varsayılan Chrome" })
                 }
                 onChange={(e) =>
                   patch({ userAgent: e.target.value || undefined })
@@ -1374,7 +1382,7 @@ function App() {
                   patch({ blockedPatterns: parseLines(e.target.value) })
                 }
                 placeholder={
-                  tr(lang, { en: "No blocks (default)", pl: "Brak blokad (domyślnie)", de: "Keine Blockierungen (Standard)", fr: "Aucun blocage (par défaut)", es: "Sin bloqueos (predeterminado)" })
+                  tr(lang, { en: "No blocks (default)", pl: "Brak blokad (domyślnie)", de: "Keine Blockierungen (Standard)", fr: "Aucun blocage (par défaut)", es: "Sin bloqueos (predeterminado)", pt: "Sem bloqueios (padrão)", ja: "ブロックなし（既定）", it: "Nessun blocco (predefinito)", tr: "Engel yok (varsayılan)" })
                 }
               />
             </label>
@@ -1388,7 +1396,7 @@ function App() {
                   <input
                     type="number"
                     value={profile.thresholds.totalMs ?? ""}
-                    placeholder={tr(lang, { en: "disabled", pl: "wyłączony", de: "deaktiviert", fr: "désactivé", es: "desactivado" })}
+                    placeholder={tr(lang, { en: "disabled", pl: "wyłączony", de: "deaktiviert", fr: "désactivé", es: "desactivado", pt: "desativado", ja: "無効", it: "disattivata", tr: "kapalı" })}
                     onChange={(e) =>
                       patch({
                         thresholds: {
@@ -1405,7 +1413,7 @@ function App() {
                   <input
                     type="number"
                     value={profile.thresholds.ttfbMs ?? ""}
-                    placeholder={tr(lang, { en: "disabled", pl: "wyłączony", de: "deaktiviert", fr: "désactivé", es: "desactivado" })}
+                    placeholder={tr(lang, { en: "disabled", pl: "wyłączony", de: "deaktiviert", fr: "désactivé", es: "desactivado", pt: "desativado", ja: "無効", it: "disattivata", tr: "kapalı" })}
                     onChange={(e) =>
                       patch({
                         thresholds: {
@@ -1422,7 +1430,7 @@ function App() {
                   <input
                     type="number"
                     value={profile.thresholds.lcpMs ?? ""}
-                    placeholder={tr(lang, { en: "disabled", pl: "wyłączony", de: "deaktiviert", fr: "désactivé", es: "desactivado" })}
+                    placeholder={tr(lang, { en: "disabled", pl: "wyłączony", de: "deaktiviert", fr: "désactivé", es: "desactivado", pt: "desativado", ja: "無効", it: "disattivata", tr: "kapalı" })}
                     onChange={(e) =>
                       patch({
                         thresholds: {
@@ -1440,7 +1448,7 @@ function App() {
                     type="number"
                     min="0"
                     value={profile.thresholds.regressionPercent ?? ""}
-                    placeholder={tr(lang, { en: "disabled", pl: "wyłączony", de: "deaktiviert", fr: "désactivé", es: "desactivado" })}
+                    placeholder={tr(lang, { en: "disabled", pl: "wyłączony", de: "deaktiviert", fr: "désactivé", es: "desactivado", pt: "desativado", ja: "無効", it: "disattivata", tr: "kapalı" })}
                     onChange={(e) =>
                       patch({
                         thresholds: {
@@ -1638,9 +1646,9 @@ function App() {
             <FieldError message={importError} />
             <div className="run-box">
               <label>
-                {tr(lang, { en: "Series type", pl: "Rodzaj serii", de: "Serientyp", fr: "Type de série", es: "Tipo de serie" })}
+                {tr(lang, { en: "Series type", pl: "Rodzaj serii", de: "Serientyp", fr: "Type de série", es: "Tipo de serie", pt: "Tipo de série", ja: "シリーズの種類", it: "Tipo di serie", tr: "Seri türü" })}
                 <select
-                  title={tr(lang, { en: "“Before change” creates the reference; “After change” is compared with it.", pl: "„Przed zmianą” tworzy referencję; „Po zmianie” porównuje z nią wynik.", de: "„Vor der Änderung“ erstellt die Referenz; „Nach der Änderung“ wird damit verglichen.", fr: "« Avant » crée la référence ; « Après » lui est comparé.", es: "«Antes del cambio» crea la referencia; «Después del cambio» se compara con ella." })}
+                  title={tr(lang, { en: "“Before change” creates the reference; “After change” is compared with it.", pl: "„Przed zmianą” tworzy referencję; „Po zmianie” porównuje z nią wynik.", de: "„Vor der Änderung“ erstellt die Referenz; „Nach der Änderung“ wird damit verglichen.", fr: "« Avant » crée la référence ; « Après » lui est comparé.", es: "«Antes del cambio» crea la referencia; «Después del cambio» se compara con ella.", pt: "“Antes da mudança” cria a referência; “Depois da mudança” é comparada com ela.", ja: "「変更前」が基準になり、「変更後」はそれと比較されます。", it: "“Prima della modifica” crea il riferimento; “Dopo la modifica” viene confrontata con esso.", tr: "“Değişiklikten önce” referansı oluşturur; “Değişiklikten sonra” onunla karşılaştırılır." })}
                   value={kind}
                   onChange={(e) => setKind(e.target.value as SeriesKind)}
                 >
@@ -1651,9 +1659,9 @@ function App() {
               </label>
               {kind === "after" && (
                 <label>
-                  {tr(lang, { en: "Compare with", pl: "Porównaj z", de: "Vergleichen mit", fr: "Comparer avec", es: "Comparar con" })}
+                  {tr(lang, { en: "Compare with", pl: "Porównaj z", de: "Vergleichen mit", fr: "Comparer avec", es: "Comparar con", pt: "Comparar com", ja: "比較対象", it: "Confronta con", tr: "Şununla karşılaştır" })}
                   <select
-                    title={tr(lang, { en: "A “before” series measured under the same conditions.", pl: "Seria „przed” o tym samym kontekście pomiaru.", de: "Eine unter gleichen Bedingungen gemessene „Vorher“-Serie.", fr: "Une série « avant » mesurée dans les mêmes conditions.", es: "Una serie «antes» medida en las mismas condiciones." })}
+                    title={tr(lang, { en: "A “before” series measured under the same conditions.", pl: "Seria „przed” o tym samym kontekście pomiaru.", de: "Eine unter gleichen Bedingungen gemessene „Vorher“-Serie.", fr: "Une série « avant » mesurée dans les mêmes conditions.", es: "Una serie «antes» medida en las mismas condiciones.", pt: "Uma série “antes” medida nas mesmas condições.", ja: "同じ条件で測定した「変更前」シリーズ。", it: "Una serie “prima” misurata nelle stesse condizioni.", tr: "Aynı koşullarda ölçülmüş bir “önce” serisi." })}
                     value={referenceId}
                     onChange={(e) => setReferenceId(e.target.value)}
                   >
@@ -1671,20 +1679,20 @@ function App() {
                 return (
                   <p className={used ? "run-note" : "run-note run-warning"}>
                     {used
-                      ? `${tr(lang, { en: "Compared with", pl: "Porównanie z", de: "Verglichen mit", fr: "Comparé à", es: "Comparado con" })}: ${used.label} · ${formatSeriesDate(used.createdAt, lang)}`
-                      : tr(lang, { en: "No compatible “before” series for this profile.", pl: "Brak zgodnej serii „przed” dla tego profilu.", de: "Keine passende „Vorher“-Serie für dieses Profil.", fr: "Aucune série « avant » compatible pour ce profil.", es: "No hay una serie «antes» compatible para este perfil." })}
+                      ? `${tr(lang, { en: "Compared with", pl: "Porównanie z", de: "Verglichen mit", fr: "Comparé à", es: "Comparado con", pt: "Comparado com", ja: "比較先", it: "Confrontato con", tr: "Karşılaştırılan" })}: ${used.label} · ${formatSeriesDate(used.createdAt, lang)}`
+                      : tr(lang, { en: "No compatible “before” series for this profile.", pl: "Brak zgodnej serii „przed” dla tego profilu.", de: "Keine passende „Vorher“-Serie für dieses Profil.", fr: "Aucune série « avant » compatible pour ce profil.", es: "No hay una serie «antes» compatible para este perfil.", pt: "Nenhuma série “antes” compatível para este perfil.", ja: "このプロファイルに対応する「変更前」シリーズがありません。", it: "Nessuna serie “prima” compatibile per questo profilo.", tr: "Bu profil için uyumlu “önce” serisi yok." })}
                   </p>
                 );
               })()}
               {kind !== "custom" && (
                 <label>
-                  {tr(lang, { en: "Smoke after measuring", pl: "Smoke po pomiarze", de: "Smoke nach der Messung", fr: "Smoke après la mesure", es: "Smoke tras la medición" })}
+                  {tr(lang, { en: "Smoke after measuring", pl: "Smoke po pomiarze", de: "Smoke nach der Messung", fr: "Smoke après la mesure", es: "Smoke tras la medición", pt: "Smoke após a medição", ja: "測定後のスモークテスト", it: "Smoke dopo la misurazione", tr: "Ölçümden sonra smoke" })}
                   <select
-                    title={tr(lang, { en: "Optional smoke suite run after the measurements; its result is part of the verdict.", pl: "Opcjonalny suite smoke uruchamiany po pomiarach; jego wynik wchodzi do werdyktu.", de: "Optionale Smoke-Suite nach den Messungen; ihr Ergebnis fließt in die Bewertung ein.", fr: "Suite smoke facultative lancée après les mesures ; son résultat compte dans le verdict.", es: "Suite smoke opcional tras las mediciones; su resultado forma parte del veredicto." })}
+                    title={tr(lang, { en: "Optional smoke suite run after the measurements; its result is part of the verdict.", pl: "Opcjonalny suite smoke uruchamiany po pomiarach; jego wynik wchodzi do werdyktu.", de: "Optionale Smoke-Suite nach den Messungen; ihr Ergebnis fließt in die Bewertung ein.", fr: "Suite smoke facultative lancée après les mesures ; son résultat compte dans le verdict.", es: "Suite smoke opcional tras las mediciones; su resultado forma parte del veredicto.", pt: "Suíte smoke opcional executada após as medições; o resultado entra no veredito.", ja: "測定後に実行する任意のスモークスイート。結果は判定に含まれます。", it: "Suite smoke facoltativa eseguita dopo le misure; il risultato rientra nell’esito.", tr: "Ölçümlerden sonra çalışan isteğe bağlı smoke paketi; sonucu genel sonuca katılır." })}
                     value={flowSuiteId}
                     onChange={(e) => setFlowSuiteId(e.target.value)}
                   >
-                    <option value="">{tr(lang, { en: "No smoke tests", pl: "Bez smoke testów", de: "Keine Smoke-Tests", fr: "Aucun test smoke", es: "Sin pruebas smoke" })}</option>
+                    <option value="">{tr(lang, { en: "No smoke tests", pl: "Bez smoke testów", de: "Keine Smoke-Tests", fr: "Aucun test smoke", es: "Sin pruebas smoke", pt: "Sem testes smoke", ja: "スモークテストなし", it: "Nessun test smoke", tr: "Smoke testi yok" })}</option>
                     {suites.map((item) => (
                       <option key={item.id} value={item.id}>Smoke: {item.name}</option>
                     ))}
@@ -1695,7 +1703,7 @@ function App() {
                 <label>
                   {t.label}
                   <input
-                    title={tr(lang, { en: "Series name shown in history.", pl: "Nazwa serii widoczna w historii.", de: "Name der Serie im Verlauf.", fr: "Nom de la série affiché dans l’historique.", es: "Nombre de la serie en el historial." })}
+                    title={tr(lang, { en: "Series name shown in history.", pl: "Nazwa serii widoczna w historii.", de: "Name der Serie im Verlauf.", fr: "Nom de la série affiché dans l’historique.", es: "Nombre de la serie en el historial.", pt: "Nome da série exibido no histórico.", ja: "履歴に表示されるシリーズ名。", it: "Nome della serie mostrato nella cronologia.", tr: "Geçmişte gösterilen seri adı." })}
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
                   />
@@ -1706,11 +1714,11 @@ function App() {
               ) : (
                 profile.urls.length > 0 && (
                   <p className="run-note">
-                    {tr(lang, { en: "Estimated time: about", pl: "Szacowany czas: ok.", de: "Geschätzte Dauer: etwa", fr: "Durée estimée : environ", es: "Duración estimada: aprox." })} {formatDuration(estimate)}.
+                    {tr(lang, { en: "Estimated time: about", pl: "Szacowany czas: ok.", de: "Geschätzte Dauer: etwa", fr: "Durée estimée : environ", es: "Duración estimada: aprox.", pt: "Tempo estimado: cerca de", ja: "推定時間: 約", it: "Durata stimata: circa", tr: "Tahmini süre: yaklaşık" })} {formatDuration(estimate)}.
                     {profile.engine === "browser" && (
                       <span className="run-warning">
                         {" "}
-                        {tr(lang, { en: "The test tab opens in the foreground and takes focus — do not switch tabs until the test ends.", pl: "Karta testowa otworzy się na pierwszym planie i będzie zabierać fokus — nie przełączaj kart do końca testu.", de: "Der Test-Tab öffnet sich im Vordergrund und übernimmt den Fokus – wechsle bis zum Testende nicht den Tab.", fr: "L’onglet de test s’ouvre au premier plan et prend le focus — ne changez pas d’onglet avant la fin du test.", es: "La pestaña de prueba se abre en primer plano y toma el foco: no cambies de pestaña hasta que termine." })}
+                        {tr(lang, { en: "The test tab opens in the foreground and takes focus — do not switch tabs until the test ends.", pl: "Karta testowa otworzy się na pierwszym planie i będzie zabierać fokus — nie przełączaj kart do końca testu.", de: "Der Test-Tab öffnet sich im Vordergrund und übernimmt den Fokus – wechsle bis zum Testende nicht den Tab.", fr: "L’onglet de test s’ouvre au premier plan et prend le focus — ne changez pas d’onglet avant la fin du test.", es: "La pestaña de prueba se abre en primer plano y toma el foco: no cambies de pestaña hasta que termine.", pt: "A aba de teste abre em primeiro plano e assume o foco — não troque de aba até o teste terminar.", ja: "テストタブは前面で開いてフォーカスを取ります。終了までタブを切り替えないでください。", it: "La scheda di test si apre in primo piano e prende il focus: non cambiare scheda fino alla fine.", tr: "Test sekmesi ön planda açılır ve odağı alır — test bitene kadar sekme değiştirmeyin." })}
                       </span>
                     )}
                   </p>
@@ -1770,7 +1778,7 @@ function App() {
               <legend>{t.historyFilters}</legend>
               <label className="history-search">
                 {t.filter}
-                <HelpIcon hint={tr(lang, { en: "Searches the profile name, label, series type, and tested URLs. Works together with the remaining filters.", pl: "Przeszukuje nazwę profilu, etykietę, typ serii i testowane adresy URL. Działa razem z pozostałymi filtrami.", de: "Durchsucht Profilname, Bezeichnung, Serientyp und getestete URLs. Wirkt zusammen mit den übrigen Filtern.", fr: "Recherche dans le nom du profil, le libellé, le type de série et les URL testées. Se combine avec les autres filtres.", es: "Busca en el nombre del perfil, la etiqueta, el tipo de serie y las URL probadas. Se combina con los demás filtros." })} />
+                <HelpIcon hint={tr(lang, { en: "Searches the profile name, label, series type, and tested URLs. Works together with the remaining filters.", pl: "Przeszukuje nazwę profilu, etykietę, typ serii i testowane adresy URL. Działa razem z pozostałymi filtrami.", de: "Durchsucht Profilname, Bezeichnung, Serientyp und getestete URLs. Wirkt zusammen mit den übrigen Filtern.", fr: "Recherche dans le nom du profil, le libellé, le type de série et les URL testées. Se combine avec les autres filtres.", es: "Busca en el nombre del perfil, la etiqueta, el tipo de serie y las URL probadas. Se combina con los demás filtros.", pt: "Busca no nome do perfil, rótulo, tipo de série e URLs testadas. Funciona junto com os outros filtros.", ja: "プロファイル名、ラベル、シリーズの種類、テストした URL を検索します。他のフィルターと併用できます。", it: "Cerca in nome del profilo, etichetta, tipo di serie e URL testati. Funziona insieme agli altri filtri.", tr: "Profil adı, etiket, seri türü ve test edilen URL’lerde arar. Diğer filtrelerle birlikte çalışır." })} />
                 <input
                   className="history-filter"
                   placeholder={t.filter}
@@ -1781,7 +1789,7 @@ function App() {
               <div className="history-filter-grid">
                 <label>
                   {t.profiles}
-                  <HelpIcon hint={tr(lang, { en: "Limits history to series saved for this profile, including profiles that were later deleted.", pl: "Zawęża historię do serii zapisanych dla wybranego profilu, także gdy sam profil został już usunięty.", de: "Beschränkt den Verlauf auf Serien dieses Profils, auch wenn das Profil später gelöscht wurde.", fr: "Limite l’historique aux séries de ce profil, y compris les profils supprimés depuis.", es: "Limita el historial a las series de este perfil, incluidos perfiles eliminados después." })} />
+                  <HelpIcon hint={tr(lang, { en: "Limits history to series saved for this profile, including profiles that were later deleted.", pl: "Zawęża historię do serii zapisanych dla wybranego profilu, także gdy sam profil został już usunięty.", de: "Beschränkt den Verlauf auf Serien dieses Profils, auch wenn das Profil später gelöscht wurde.", fr: "Limite l’historique aux séries de ce profil, y compris les profils supprimés depuis.", es: "Limita el historial a las series de este perfil, incluidos perfiles eliminados después.", pt: "Limita o histórico às séries deste perfil, inclusive de perfis excluídos depois.", ja: "このプロファイルのシリーズに絞り込みます（後で削除したプロファイルも含む）。", it: "Limita la cronologia alle serie di questo profilo, anche se eliminato in seguito.", tr: "Geçmişi bu profilin serileriyle sınırlar; sonradan silinen profiller dahil." })} />
                   <select
                     value={historyProfileId}
                     onChange={(e) => setHistoryProfileId(e.target.value)}
@@ -1794,7 +1802,7 @@ function App() {
                 </label>
                 <label>
                   {t.results}
-                  <HelpIcon hint={tr(lang, { en: "Filters the series marker: before change, after change, or custom label.", pl: "Filtruje oznaczenie serii: przed zmianą, po zmianie lub własna etykieta.", de: "Filtert nach Serienmarkierung: vor der Änderung, nach der Änderung oder eigene Bezeichnung.", fr: "Filtre selon le repère de la série : avant, après ou libellé personnalisé.", es: "Filtra por la marca de la serie: antes, después o etiqueta propia." })} />
+                  <HelpIcon hint={tr(lang, { en: "Filters the series marker: before change, after change, or custom label.", pl: "Filtruje oznaczenie serii: przed zmianą, po zmianie lub własna etykieta.", de: "Filtert nach Serienmarkierung: vor der Änderung, nach der Änderung oder eigene Bezeichnung.", fr: "Filtre selon le repère de la série : avant, après ou libellé personnalisé.", es: "Filtra por la marca de la serie: antes, después o etiqueta propia.", pt: "Filtra pela marca da série: antes, depois ou rótulo personalizado.", ja: "シリーズの区分（変更前、変更後、カスタムラベル）で絞り込みます。", it: "Filtra per contrassegno della serie: prima, dopo o etichetta personalizzata.", tr: "Seri işaretine göre filtreler: önce, sonra veya özel etiket." })} />
                   <select
                     value={historyKind}
                     onChange={(e) => setHistoryKind(e.target.value as SeriesKind | "all")}
@@ -1807,17 +1815,17 @@ function App() {
                 </label>
                 <label>
                   {t.fromDate}
-                  <HelpIcon hint={tr(lang, { en: "Includes series run on this day or later, using the browser's local date.", pl: "Uwzględnia serie uruchomione tego dnia lub później, według lokalnej daty przeglądarki.", de: "Serien ab diesem Tag, nach dem lokalen Datum des Browsers.", fr: "Inclut les séries de ce jour ou ultérieures, selon la date locale du navigateur.", es: "Incluye las series de este día o posteriores, según la fecha local del navegador." })} />
+                  <HelpIcon hint={tr(lang, { en: "Includes series run on this day or later, using the browser's local date.", pl: "Uwzględnia serie uruchomione tego dnia lub później, według lokalnej daty przeglądarki.", de: "Serien ab diesem Tag, nach dem lokalen Datum des Browsers.", fr: "Inclut les séries de ce jour ou ultérieures, selon la date locale du navigateur.", es: "Incluye las series de este día o posteriores, según la fecha local del navegador.", pt: "Inclui séries deste dia ou posteriores, pela data local do navegador.", ja: "ブラウザーの現地日付で、この日以降のシリーズを含めます。", it: "Include le serie di questo giorno o successive, secondo la data locale del browser.", tr: "Tarayıcının yerel tarihine göre bu gün ve sonrasındaki serileri içerir." })} />
                   <input type="date" value={historyFrom} max={historyTo || undefined} onChange={(e) => setHistoryFrom(e.target.value)} />
                 </label>
                 <label>
                   {t.toDate}
-                  <HelpIcon hint={tr(lang, { en: "Includes series run on this day or earlier, using the browser's local date.", pl: "Uwzględnia serie uruchomione tego dnia lub wcześniej, według lokalnej daty przeglądarki.", de: "Serien bis zu diesem Tag, nach dem lokalen Datum des Browsers.", fr: "Inclut les séries de ce jour ou antérieures, selon la date locale du navigateur.", es: "Incluye las series de este día o anteriores, según la fecha local del navegador." })} />
+                  <HelpIcon hint={tr(lang, { en: "Includes series run on this day or earlier, using the browser's local date.", pl: "Uwzględnia serie uruchomione tego dnia lub wcześniej, według lokalnej daty przeglądarki.", de: "Serien bis zu diesem Tag, nach dem lokalen Datum des Browsers.", fr: "Inclut les séries de ce jour ou antérieures, selon la date locale du navigateur.", es: "Incluye las series de este día o anteriores, según la fecha local del navegador.", pt: "Inclui séries deste dia ou anteriores, pela data local do navegador.", ja: "ブラウザーの現地日付で、この日以前のシリーズを含めます。", it: "Include le serie di questo giorno o precedenti, secondo la data locale del browser.", tr: "Tarayıcının yerel tarihine göre bu gün ve öncesindeki serileri içerir." })} />
                   <input type="date" value={historyTo} min={historyFrom || undefined} onChange={(e) => setHistoryTo(e.target.value)} />
                 </label>
                 <label>
                   {t.sort}
-                  <HelpIcon hint={tr(lang, { en: "Changes only the order of cards and the currently visible-series export.", pl: "Zmienia wyłącznie kolejność kart i eksportu aktualnie widocznych serii.", de: "Ändert nur die Reihenfolge der Karten und des Exports der sichtbaren Serien.", fr: "Modifie uniquement l’ordre des cartes et de l’export des séries visibles.", es: "Solo cambia el orden de las tarjetas y de la exportación de las series visibles." })} />
+                  <HelpIcon hint={tr(lang, { en: "Changes only the order of cards and the currently visible-series export.", pl: "Zmienia wyłącznie kolejność kart i eksportu aktualnie widocznych serii.", de: "Ändert nur die Reihenfolge der Karten und des Exports der sichtbaren Serien.", fr: "Modifie uniquement l’ordre des cartes et de l’export des séries visibles.", es: "Solo cambia el orden de las tarjetas y de la exportación de las series visibles.", pt: "Altera apenas a ordem dos cartões e da exportação das séries visíveis.", ja: "カードと表示中シリーズの書き出し順だけを変更します。", it: "Cambia solo l’ordine delle schede e dell’esportazione delle serie visibili.", tr: "Yalnızca kartların ve görünen serilerin dışa aktarma sırasını değiştirir." })} />
                   <select
                     value={historySort}
                     onChange={(e) => setHistorySort(e.target.value as "newest" | "oldest")}
@@ -1840,7 +1848,7 @@ function App() {
                   <strong>{t.historyTrend}</strong>
                   <label>
                     {t.trendMetric}
-                    <HelpIcon hint={tr(lang, { en: "The chart shows the currently visible series over time. Bar height is relative to the largest visible value.", pl: "Wykres pokazuje kolejne, aktualnie widoczne serie w czasie. Wysokość słupka jest względna wobec największej widocznej wartości.", de: "Das Diagramm zeigt die sichtbaren Serien im Zeitverlauf. Die Balkenhöhe ist relativ zum größten sichtbaren Wert.", fr: "Le graphique montre les séries visibles dans le temps. La hauteur des barres est relative à la plus grande valeur visible.", es: "El gráfico muestra las series visibles a lo largo del tiempo. La altura de las barras es relativa al mayor valor visible." })} />
+                    <HelpIcon hint={tr(lang, { en: "The chart shows the currently visible series over time. Bar height is relative to the largest visible value.", pl: "Wykres pokazuje kolejne, aktualnie widoczne serie w czasie. Wysokość słupka jest względna wobec największej widocznej wartości.", de: "Das Diagramm zeigt die sichtbaren Serien im Zeitverlauf. Die Balkenhöhe ist relativ zum größten sichtbaren Wert.", fr: "Le graphique montre les séries visibles dans le temps. La hauteur des barres est relative à la plus grande valeur visible.", es: "El gráfico muestra las series visibles a lo largo del tiempo. La altura de las barras es relativa al mayor valor visible.", pt: "O gráfico mostra as séries visíveis ao longo do tempo. A altura das barras é relativa ao maior valor visível.", ja: "表示中のシリーズを時系列で示します。棒の高さは表示中の最大値に対する比率です。", it: "Il grafico mostra le serie visibili nel tempo. L’altezza delle barre è relativa al valore visibile più alto.", tr: "Grafik görünen serileri zaman içinde gösterir. Çubuk yüksekliği en büyük görünen değere göredir." })} />
                     <select value={trendMetric} onChange={(e) => setTrendMetric(e.target.value as HistoryMetric)}>
                       {historyMetrics.map((metric) => <option key={metric} value={metric}>{metricNames[metric]}</option>)}
                     </select>
@@ -1879,7 +1887,7 @@ function App() {
                   )}
                   {sameComparisonContext(selectedComparison[0], selectedComparison[1]) && pageResults(selectedComparison[1]).map(page => {
                     const before = pageResults(selectedComparison[0]).find(candidate => candidate.url === page.url);
-                    return <div key={page.url}><strong>{page.url}</strong><small>{tr(lang, { en: "Successful attempts before / after", pl: "Udane próby przed / po", de: "Erfolgreiche Versuche vorher / nachher", fr: "Essais réussis avant / après", es: "Intentos correctos antes / después" })}: {before?.successful ?? 0}/{before?.expected ?? 0} · {page.successful}/{page.expected}</small>{!before?.successful || !page.successful ? <p className="comparison-warning">{tr(lang, { en: "No successful attempts — comparison unavailable.", pl: "Brak udanych prób — porównanie niedostępne.", de: "Keine erfolgreichen Versuche – Vergleich nicht verfügbar.", fr: "Aucun essai réussi — comparaison indisponible.", es: "Sin intentos correctos: comparación no disponible." })}</p> : <ComparisonTable baseline={before.summary} current={page.summary} baselineRuns={before.runs} currentRuns={page.runs} language={lang} />}</div>;
+                    return <div key={page.url}><strong>{page.url}</strong><small>{tr(lang, { en: "Successful attempts before / after", pl: "Udane próby przed / po", de: "Erfolgreiche Versuche vorher / nachher", fr: "Essais réussis avant / après", es: "Intentos correctos antes / después", pt: "Tentativas bem-sucedidas antes / depois", ja: "成功した試行 前 / 後", it: "Tentativi riusciti prima / dopo", tr: "Başarılı denemeler önce / sonra" })}: {before?.successful ?? 0}/{before?.expected ?? 0} · {page.successful}/{page.expected}</small>{!before?.successful || !page.successful ? <p className="comparison-warning">{tr(lang, { en: "No successful attempts — comparison unavailable.", pl: "Brak udanych prób — porównanie niedostępne.", de: "Keine erfolgreichen Versuche – Vergleich nicht verfügbar.", fr: "Aucun essai réussi — comparaison indisponible.", es: "Sin intentos correctos: comparación no disponible.", pt: "Nenhuma tentativa bem-sucedida — comparação indisponível.", ja: "成功した試行がないため比較できません。", it: "Nessun tentativo riuscito: confronto non disponibile.", tr: "Başarılı deneme yok — karşılaştırma yapılamıyor." })}</p> : <ComparisonTable baseline={before.summary} current={page.summary} baselineRuns={before.runs} currentRuns={page.runs} language={lang} />}</div>;
                   })}
                 </>
               )}
@@ -1920,12 +1928,12 @@ function App() {
                       </details>
                     </div>
                     {reference && !sameComparisonContext(reference, item) && <ContextWarning left={reference} right={item} language={lang} />}
-                    {seriesMetricsVersion(item) < metricsVersionFor(item.profileSnapshot.engine) && <p className="comparison-warning">{tr(lang, { en: "Legacy metric version: this series is not comparable with new measurements.", pl: "Starsza wersja metryk: tej serii nie można porównywać z nowymi pomiarami.", de: "Alte Metrikversion: Diese Serie ist nicht mit neuen Messungen vergleichbar.", fr: "Ancienne version des métriques : série non comparable aux nouvelles mesures.", es: "Versión antigua de métricas: esta serie no es comparable con mediciones nuevas." })}</p>}
+                    {seriesMetricsVersion(item) < metricsVersionFor(item.profileSnapshot.engine) && <p className="comparison-warning">{tr(lang, { en: "Legacy metric version: this series is not comparable with new measurements.", pl: "Starsza wersja metryk: tej serii nie można porównywać z nowymi pomiarami.", de: "Alte Metrikversion: Diese Serie ist nicht mit neuen Messungen vergleichbar.", fr: "Ancienne version des métriques : série non comparable aux nouvelles mesures.", es: "Versión antigua de métricas: esta serie no es comparable con mediciones nuevas.", pt: "Versão antiga das métricas: esta série não é comparável com medições novas.", ja: "旧指標バージョンのため、このシリーズは新しい測定と比較できません。", it: "Versione delle metriche superata: serie non confrontabile con le nuove misure.", tr: "Eski metrik sürümü: bu seri yeni ölçümlerle karşılaştırılamaz." })}</p>}
                     <VerdictBanner series={item} reference={reference} smokeRun={smokeRun} language={lang}>
-                      {verdict && <small>{tr(lang, { en: "Combined result", pl: "Wynik łączny", de: "Gesamtergebnis", fr: "Résultat global", es: "Resultado global" })}: {verdictLabel[lang][verdict.status]}</small>}
+                      {verdict && <small>{tr(lang, { en: "Combined result", pl: "Wynik łączny", de: "Gesamtergebnis", fr: "Résultat global", es: "Resultado global", pt: "Resultado geral", ja: "総合結果", it: "Risultato complessivo", tr: "Genel sonuç" })}: {verdictLabel[lang][verdict.status]}</small>}
                       {[...new Set([
                         ...(verdict ?? combinedVerdict(item, reference, smokeRun, lang)).reasons,
-                        ...item.thresholdFailures.filter((text) => /zatrzymana|przerwana|stopped|interrupted|gestoppt|unterbrochen|arrêtée|interrompue|detenida|interrumpida/.test(text)),
+                        ...item.thresholdFailures.filter((text) => /zatrzymana|przerwana|stopped|interrupted|gestoppt|unterbrochen|arrêtée|interrompue|detenida|interrumpida|interrompida|interrotta|durduruldu|kesildi|停止|中断/.test(text)),
                       ])].map((reason) => <small key={reason}>{reason}</small>)}
                       {smokeRun && (
                         <details>
@@ -1938,7 +1946,7 @@ function App() {
                         </details>
                       )}
                     </VerdictBanner>
-                    {pageResults(item).map(page => <div key={page.url}><strong>{page.url}</strong><small>{tr(lang, { en: "Successful attempts", pl: "Udane próby", de: "Erfolgreiche Versuche", fr: "Essais réussis", es: "Intentos correctos" })}: {page.successful}/{page.expected} · {page.successful < page.expected ? (tr(lang, { en: "Partial / failed series", pl: "Seria częściowa / nieudana", de: "Unvollständige / fehlgeschlagene Serie", fr: "Série partielle / en échec", es: "Serie parcial / fallida" })) : "OK"}</small><ComparisonTable baseline={reference && sameComparisonContext(reference, item) ? pageResults(reference).find(before => before.url === page.url)?.summary : undefined} current={page.summary} baselineRuns={reference ? pageResults(reference).find(before => before.url === page.url)?.runs : undefined} currentRuns={page.runs} language={lang} /></div>)}
+                    {pageResults(item).map(page => <div key={page.url}><strong>{page.url}</strong><small>{tr(lang, { en: "Successful attempts", pl: "Udane próby", de: "Erfolgreiche Versuche", fr: "Essais réussis", es: "Intentos correctos", pt: "Tentativas bem-sucedidas", ja: "成功した試行", it: "Tentativi riusciti", tr: "Başarılı denemeler" })}: {page.successful}/{page.expected} · {page.successful < page.expected ? (tr(lang, { en: "Partial / failed series", pl: "Seria częściowa / nieudana", de: "Unvollständige / fehlgeschlagene Serie", fr: "Série partielle / en échec", es: "Serie parcial / fallida", pt: "Série parcial / com falha", ja: "部分 / 失敗シリーズ", it: "Serie parziale / fallita", tr: "Kısmi / başarısız seri" })) : "OK"}</small><ComparisonTable baseline={reference && sameComparisonContext(reference, item) ? pageResults(reference).find(before => before.url === page.url)?.summary : undefined} current={page.summary} baselineRuns={reference ? pageResults(reference).find(before => before.url === page.url)?.runs : undefined} currentRuns={page.runs} language={lang} /></div>)}
                     {pageResults(item).map(page => <div key={page.url}><small>{page.url}</small><RunSpread runs={page.runs} title={t.spread} failed={t.failed} /></div>)}
                     <details>
                       <summary>
@@ -1997,8 +2005,8 @@ function App() {
                         }}
                       >
                         {copiedId === item.id
-                          ? tr(lang, { en: "✓ Copied", pl: "✓ Skopiowano", de: "✓ Kopiert", fr: "✓ Copié", es: "✓ Copiado" })
-                          : tr(lang, { en: "Ticket report", pl: "Raport do ticketu", de: "Ticket-Bericht", fr: "Rapport pour ticket", es: "Informe para ticket" })}
+                          ? tr(lang, { en: "✓ Copied", pl: "✓ Skopiowano", de: "✓ Kopiert", fr: "✓ Copié", es: "✓ Copiado", pt: "✓ Copiado", ja: "✓ コピーしました", it: "✓ Copiato", tr: "✓ Kopyalandı" })
+                          : tr(lang, { en: "Ticket report", pl: "Raport do ticketu", de: "Ticket-Bericht", fr: "Rapport pour ticket", es: "Informe para ticket", pt: "Relatório para ticket", ja: "チケット用レポート", it: "Report per ticket", tr: "Talep raporu" })}
                       </button>
                       <button
                         onClick={() =>
@@ -2027,7 +2035,7 @@ function App() {
                           setComparisonIds((current) => current.filter((id) => id !== item.id));
                           void removeWithUndo(
                             lang,
-                            tr(lang, { en: `Series “${item.label}” deleted.`, pl: `Usunięto serię „${item.label}”.`, de: `Serie „${item.label}“ gelöscht.`, fr: `Série « ${item.label} » supprimée.`, es: `Serie «${item.label}» eliminada.` }),
+                            tr(lang, { en: `Series “${item.label}” deleted.`, pl: `Usunięto serię „${item.label}”.`, de: `Serie „${item.label}“ gelöscht.`, fr: `Série « ${item.label} » supprimée.`, es: `Serie «${item.label}» eliminada.`, pt: `Série “${item.label}” excluída.`, ja: `シリーズ「${item.label}」を削除しました。`, it: `Serie “${item.label}” eliminata.`, tr: `“${item.label}” serisi silindi.` }),
                             () => db.series.delete(item.id),
                             () => db.series.put(item),
                           );
@@ -2175,7 +2183,7 @@ function App() {
                 <ConfirmButton
                   lang={lang}
                   label={t.retain}
-                  question={tr(lang, { en: `Retention keeps ${retention} of ${series.length} series and permanently deletes ${retentionRemovalCount}.`, pl: `Retencja zachowa ${retention} z ${series.length} serii i trwale usunie ${retentionRemovalCount}.`, de: `Es werden ${retention} von ${series.length} Serien behalten und ${retentionRemovalCount} endgültig gelöscht.`, fr: `La rétention conserve ${retention} séries sur ${series.length} et en supprime définitivement ${retentionRemovalCount}.`, es: `Se conservan ${retention} de ${series.length} series y se eliminan permanentemente ${retentionRemovalCount}.` })}
+                  question={tr(lang, { en: `Retention keeps ${retention} of ${series.length} series and permanently deletes ${retentionRemovalCount}.`, pl: `Retencja zachowa ${retention} z ${series.length} serii i trwale usunie ${retentionRemovalCount}.`, de: `Es werden ${retention} von ${series.length} Serien behalten und ${retentionRemovalCount} endgültig gelöscht.`, fr: `La rétention conserve ${retention} séries sur ${series.length} et en supprime définitivement ${retentionRemovalCount}.`, es: `Se conservan ${retention} de ${series.length} series y se eliminan permanentemente ${retentionRemovalCount}.`, pt: `Serão mantidas ${retention} de ${series.length} séries e excluídas permanentemente ${retentionRemovalCount}.`, ja: `${series.length} 件中 ${retention} 件を保持し、${retentionRemovalCount} 件を完全に削除します。`, it: `Verranno conservate ${retention} serie su ${series.length} ed eliminate definitivamente ${retentionRemovalCount}.`, tr: `${series.length} serinin ${retention} tanesi saklanacak, ${retentionRemovalCount} tanesi kalıcı olarak silinecek.` })}
                   onConfirm={applyRetention}
                 />
               ) : (
@@ -2193,21 +2201,25 @@ function App() {
                           de: `Nach Bestätigung zu löschen: ${retentionRemovalCount} von ${series.length} Serien.`,
                           fr: `À supprimer après confirmation : ${retentionRemovalCount} séries sur ${series.length}.`,
                           es: `Se eliminarán tras confirmar: ${retentionRemovalCount} de ${series.length} series.`,
+  pt: `A excluir após confirmação: ${retentionRemovalCount} de ${series.length} séries.`,
+  ja: `確認後に削除: ${series.length} 件中 ${retentionRemovalCount} 件。`,
+  it: `Da eliminare dopo la conferma: ${retentionRemovalCount} serie su ${series.length}.`,
+  tr: `Onaydan sonra silinecek: ${series.length} serinin ${retentionRemovalCount} tanesi.`,
                         })
-                      : tr(lang, { en: "No series will be deleted.", pl: "Żadna seria nie zostanie usunięta.", de: "Es wird keine Serie gelöscht.", fr: "Aucune série ne sera supprimée.", es: "No se eliminará ninguna serie." })
-                    : tr(lang, { en: "Enter a whole number from 1 to 1000.", pl: "Podaj pełną liczbę od 1 do 1000.", de: "Gib eine ganze Zahl von 1 bis 1000 ein.", fr: "Saisissez un entier de 1 à 1000.", es: "Introduce un número entero entre 1 y 1000." }))}
+                      : tr(lang, { en: "No series will be deleted.", pl: "Żadna seria nie zostanie usunięta.", de: "Es wird keine Serie gelöscht.", fr: "Aucune série ne sera supprimée.", es: "No se eliminará ninguna serie.", pt: "Nenhuma série será excluída.", ja: "削除されるシリーズはありません。", it: "Nessuna serie verrà eliminata.", tr: "Hiçbir seri silinmeyecek." })
+                    : tr(lang, { en: "Enter a whole number from 1 to 1000.", pl: "Podaj pełną liczbę od 1 do 1000.", de: "Gib eine ganze Zahl von 1 bis 1000 ein.", fr: "Saisissez un entier de 1 à 1000.", es: "Introduce un número entero entre 1 y 1000.", pt: "Digite um número inteiro de 1 a 1000.", ja: "1〜1000 の整数を入力してください。", it: "Inserisci un intero da 1 a 1000.", tr: "1 ile 1000 arasında bir tam sayı girin." }))}
               </small>
               <ConfirmButton
                 lang={lang}
                 className="danger"
                 disabled={!series.length}
                 label={t.clear}
-                question={tr(lang, { en: `Permanently delete all history (${series.length} series)?`, pl: `Trwale usunąć całą historię (${counted(series.length, "series", "pl")})?`, de: `Den gesamten Verlauf endgültig löschen (Serien: ${series.length})?`, fr: `Supprimer définitivement tout l’historique (séries : ${series.length}) ?`, es: `¿Eliminar permanentemente todo el historial (series: ${series.length})?` })}
+                question={tr(lang, { en: `Permanently delete all history (${series.length} series)?`, pl: `Trwale usunąć całą historię (${counted(series.length, "series", "pl")})?`, de: `Den gesamten Verlauf endgültig löschen (Serien: ${series.length})?`, fr: `Supprimer définitivement tout l’historique (séries : ${series.length}) ?`, es: `¿Eliminar permanentemente todo el historial (series: ${series.length})?`, pt: `Excluir permanentemente todo o histórico (séries: ${series.length})?`, ja: `すべての履歴を完全に削除しますか？（シリーズ数: ${series.length}）`, it: `Eliminare definitivamente tutta la cronologia (serie: ${series.length})?`, tr: `Tüm geçmiş kalıcı olarak silinsin mi (seri sayısı: ${series.length})?` })}
                 onConfirm={async () => {
                   await db.series.clear();
                   setComparisonIds([]);
                   notifyDbChanged();
-                  toast(tr(lang, { en: "History cleared.", pl: "Historia wyczyszczona.", de: "Verlauf gelöscht.", fr: "Historique effacé.", es: "Historial borrado." }));
+                  toast(tr(lang, { en: "History cleared.", pl: "Historia wyczyszczona.", de: "Verlauf gelöscht.", fr: "Historique effacé.", es: "Historial borrado.", pt: "Histórico limpo.", ja: "履歴を消去しました。", it: "Cronologia cancellata.", tr: "Geçmiş temizlendi." }));
                 }}
               />
             </div>
@@ -2247,7 +2259,7 @@ function App() {
                     at: new Date().toLocaleTimeString(lang),
                     level: "info",
                     message:
-                      tr(lang, { en: "Debug mode enabled.", pl: "Tryb debug włączony.", de: "Debug-Modus aktiviert.", fr: "Mode débogage activé.", es: "Modo de depuración activado." }),
+                      tr(lang, { en: "Debug mode enabled.", pl: "Tryb debug włączony.", de: "Debug-Modus aktiviert.", fr: "Mode débogage activé.", es: "Modo de depuración activado.", pt: "Modo de depuração ativado.", ja: "デバッグモードを有効にしました。", it: "Modalità debug attivata.", tr: "Hata ayıklama modu açıldı." }),
                   },
                 ]);
             }}
@@ -2255,7 +2267,7 @@ function App() {
           {t.debug}
           <HelpIcon
             hint={
-              tr(lang, { en: "Shows a local event panel above the footer and stores an extra DEBUG artifact for every run. It never sends data outside the browser.", pl: "Pokazuje lokalny panel zdarzeń nad stopką i zapisuje dodatkowy artefakt DEBUG dla każdego runu. Nie wysyła danych poza przeglądarkę.", de: "Zeigt ein lokales Ereignisfeld über der Fußzeile und speichert für jeden Lauf ein zusätzliches DEBUG-Artefakt. Es werden keine Daten aus dem Browser gesendet.", fr: "Affiche un panneau d’événements local au-dessus du pied de page et enregistre un artefact DEBUG par exécution. Aucune donnée ne quitte le navigateur.", es: "Muestra un panel de eventos local sobre el pie y guarda un artefacto DEBUG por ejecución. Nunca envía datos fuera del navegador." })
+              tr(lang, { en: "Shows a local event panel above the footer and stores an extra DEBUG artifact for every run. It never sends data outside the browser.", pl: "Pokazuje lokalny panel zdarzeń nad stopką i zapisuje dodatkowy artefakt DEBUG dla każdego runu. Nie wysyła danych poza przeglądarkę.", de: "Zeigt ein lokales Ereignisfeld über der Fußzeile und speichert für jeden Lauf ein zusätzliches DEBUG-Artefakt. Es werden keine Daten aus dem Browser gesendet.", fr: "Affiche un panneau d’événements local au-dessus du pied de page et enregistre un artefact DEBUG par exécution. Aucune donnée ne quitte le navigateur.", es: "Muestra un panel de eventos local sobre el pie y guarda un artefacto DEBUG por ejecución. Nunca envía datos fuera del navegador.", pt: "Mostra um painel local de eventos acima do rodapé e salva um artefato DEBUG por execução. Nunca envia dados para fora do navegador.", ja: "フッターの上にローカルのイベントパネルを表示し、実行ごとに DEBUG ファイルを保存します。ブラウザー外には送信しません。", it: "Mostra un pannello locale degli eventi sopra il piè di pagina e salva un artefatto DEBUG per ogni esecuzione. Non invia mai dati fuori dal browser.", tr: "Alt bilginin üzerinde yerel bir olay paneli gösterir ve her çalıştırma için ek bir DEBUG dosyası saklar. Verileri tarayıcı dışına göndermez." })
             }
           />
         </label>
@@ -2269,17 +2281,17 @@ function App() {
         </a>
         <span className="feedback-links">
           <a href={bugReportUrl(lang, chrome.runtime.getManifest().version, navigator.userAgent)} target="_blank" rel="noopener noreferrer"
-            title={tr(lang, { en: "Opens a GitHub issue prefilled with the version and browser (GitHub account required).", pl: "Otwiera zgłoszenie na GitHubie z wypełnioną wersją i przeglądarką (wymaga konta GitHub).", de: "Öffnet ein GitHub-Issue mit Version und Browser vorausgefüllt (GitHub-Konto erforderlich).", fr: "Ouvre un ticket GitHub prérempli avec la version et le navigateur (compte GitHub requis).", es: "Abre una incidencia en GitHub con la versión y el navegador ya rellenados (requiere cuenta de GitHub)." })}>
+            title={tr(lang, { en: "Opens a GitHub issue prefilled with the version and browser (GitHub account required).", pl: "Otwiera zgłoszenie na GitHubie z wypełnioną wersją i przeglądarką (wymaga konta GitHub).", de: "Öffnet ein GitHub-Issue mit Version und Browser vorausgefüllt (GitHub-Konto erforderlich).", fr: "Ouvre un ticket GitHub prérempli avec la version et le navigateur (compte GitHub requis).", es: "Abre una incidencia en GitHub con la versión y el navegador ya rellenados (requiere cuenta de GitHub).", pt: "Abre uma issue no GitHub com versão e navegador preenchidos (requer conta no GitHub).", ja: "バージョンとブラウザーを入力済みの GitHub Issue を開きます（GitHub アカウントが必要）。", it: "Apre una issue su GitHub con versione e browser precompilati (serve un account GitHub).", tr: "Sürüm ve tarayıcı bilgisi doldurulmuş bir GitHub kaydı açar (GitHub hesabı gerekir)." })}>
             {t.reportBug}
           </a>
           <RateLink lang={lang} />
           <a href={contactUrl(lang)} target="_blank" rel="noopener noreferrer"
-            title={tr(lang, { en: "Contact form on ion301.com — no account needed.", pl: "Formularz kontaktowy na ion301.com — bez konta.", de: "Kontaktformular auf ion301.com – ohne Konto.", fr: "Formulaire de contact sur ion301.com — sans compte.", es: "Formulario de contacto en ion301.com, sin cuenta." })}>
-            {tr(lang, { en: "Contact the author", pl: "Napisz do autora", de: "Autor kontaktieren", fr: "Contacter l’auteur", es: "Contactar con el autor" })}
+            title={tr(lang, { en: "Contact form on ion301.com — no account needed.", pl: "Formularz kontaktowy na ion301.com — bez konta.", de: "Kontaktformular auf ion301.com – ohne Konto.", fr: "Formulaire de contact sur ion301.com — sans compte.", es: "Formulario de contacto en ion301.com, sin cuenta.", pt: "Formulário de contato em ion301.com — sem conta.", ja: "ion301.com のお問い合わせフォーム（アカウント不要）。", it: "Modulo di contatto su ion301.com, senza account.", tr: "ion301.com üzerinde iletişim formu — hesap gerekmez." })}>
+            {tr(lang, { en: "Contact the author", pl: "Napisz do autora", de: "Autor kontaktieren", fr: "Contacter l’auteur", es: "Contactar con el autor", pt: "Falar com o autor", ja: "作者に連絡", it: "Contatta l’autore", tr: "Yazara ulaş" })}
           </a>
         </span>
         <div className="other-extensions">
-          <small>{tr(lang, { en: "My other extensions", pl: "Moje inne wtyczki", de: "Meine anderen Erweiterungen", fr: "Mes autres extensions", es: "Mis otras extensiones" })}</small>
+          <small>{tr(lang, { en: "My other extensions", pl: "Moje inne wtyczki", de: "Meine anderen Erweiterungen", fr: "Mes autres extensions", es: "Mis otras extensiones", pt: "Minhas outras extensões", ja: "ほかの拡張機能", it: "Le mie altre estensioni", tr: "Diğer uzantılarım" })}</small>
           {otherExtensions(lang).map((extension) => (
             <a key={extension.name} href={extension.url} target="_blank" rel="noopener noreferrer">
               <b>{extension.name}</b> — {extension.about}

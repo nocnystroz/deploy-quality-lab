@@ -52,12 +52,12 @@ export async function removeWithUndo(lang: Language, message: string, remove: ()
   toast(message, {
     tone: "info",
     timeout: UNDO_MS,
-    actionLabel: tr(lang, { en: "Undo", pl: "Cofnij", de: "Rückgängig", fr: "Annuler", es: "Deshacer" }),
+    actionLabel: tr(lang, { en: "Undo", pl: "Cofnij", de: "Rückgängig", fr: "Annuler", es: "Deshacer", pt: "Desfazer", ja: "元に戻す", it: "Annulla", tr: "Geri al" }),
     onAction: async () => {
       try {
         await restore();
         notifyDbChanged();
-        toast(tr(lang, { en: "Restored.", pl: "Przywrócono.", de: "Wiederhergestellt.", fr: "Restauré.", es: "Restaurado." }), { timeout: 3000 });
+        toast(tr(lang, { en: "Restored.", pl: "Przywrócono.", de: "Wiederhergestellt.", fr: "Restauré.", es: "Restaurado.", pt: "Restaurado.", ja: "復元しました。", it: "Ripristinato.", tr: "Geri yüklendi." }), { timeout: 3000 });
       } catch (error) {
         toast(String(error), { tone: "error" });
       }
@@ -95,7 +95,7 @@ function ToastItem({ item, lang }: { item: Toast; lang: Language }) {
           {item.actionLabel}
         </button>
       )}
-      <button className="toast-close" aria-label={tr(lang, { en: "Close", pl: "Zamknij", de: "Schließen", fr: "Fermer", es: "Cerrar" })} onClick={() => dismiss(item.id)}>
+      <button className="toast-close" aria-label={tr(lang, { en: "Close", pl: "Zamknij", de: "Schließen", fr: "Fermer", es: "Cerrar", pt: "Fechar", ja: "閉じる", it: "Chiudi", tr: "Kapat" })} onClick={() => dismiss(item.id)}>
         ×
       </button>
     </div>
@@ -148,10 +148,10 @@ export function ConfirmButton({ label, question, lang, className, disabled, onCo
             void onConfirm();
           }}
         >
-          {tr(lang, { en: "Yes, delete", pl: "Tak, usuń", de: "Ja, löschen", fr: "Oui, supprimer", es: "Sí, eliminar" })}
+          {tr(lang, { en: "Yes, delete", pl: "Tak, usuń", de: "Ja, löschen", fr: "Oui, supprimer", es: "Sí, eliminar", pt: "Sim, excluir", ja: "はい、削除します", it: "Sì, elimina", tr: "Evet, sil" })}
         </button>
         <button autoFocus onClick={() => setOpen(false)}>
-          {tr(lang, { en: "Cancel", pl: "Anuluj", de: "Abbrechen", fr: "Annuler", es: "Cancelar" })}
+          {tr(lang, { en: "Cancel", pl: "Anuluj", de: "Abbrechen", fr: "Annuler", es: "Cancelar", pt: "Cancelar", ja: "キャンセル", it: "Annulla", tr: "İptal" })}
         </button>
       </div>
     </div>
@@ -168,10 +168,10 @@ export function formatDuration(ms: number): string {
 export function JobProgress({ job, lang }: { job: JobView; lang: Language }) {
   return (
     <div className="job-progress" role="status">
-      <progress max={job.total} value={job.done} aria-label={tr(lang, { en: "Progress", pl: "Postęp", de: "Fortschritt", fr: "Progression", es: "Progreso" })} />
+      <progress max={job.total} value={job.done} aria-label={tr(lang, { en: "Progress", pl: "Postęp", de: "Fortschritt", fr: "Progression", es: "Progreso", pt: "Progresso", ja: "進行状況", it: "Avanzamento", tr: "İlerleme" })} />
       <small>
         {job.done}/{job.total} · {job.name}
-        {job.etaMs && job.done < job.total ? ` · ${tr(lang, { en: "about", pl: "pozostało ok.", de: "etwa", fr: "environ", es: "aprox." })} ${formatDuration(job.etaMs)}${tr(lang, { en: " left", pl: "", de: " verbleibend", fr: " restantes", es: " restantes" })}` : ""}
+        {job.etaMs && job.done < job.total ? ` · ${tr(lang, { en: "about", pl: "pozostało ok.", de: "etwa", fr: "environ", es: "aprox.", pt: "cerca de", ja: "約", it: "circa", tr: "yaklaşık" })} ${formatDuration(job.etaMs)}${tr(lang, { en: " left", pl: "", de: " verbleibend", fr: " restantes", es: " restantes", pt: " restantes", ja: "（残り）", it: " rimanenti", tr: " kaldı" })}` : ""}
       </small>
       {job.url && <small className="job-url">{job.url}</small>}
     </div>

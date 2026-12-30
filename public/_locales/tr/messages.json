@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Deploy Quality Lab – Site Hız Testi ve Core Web Vitals"
+  },
+  "appDescription": {
+    "message": "Tek seferlik puan değil: tekrarlı ölçüm (medyan, P75), Core Web Vitals, smoke ve SEO testleri, dağıtım öncesi ve sonrası."
+  }
+}

@@ -3,7 +3,7 @@
 ## Podstawy
 - Nazwa (z paczki): EN „Deploy Quality Lab – Multi-Run Website Speed Test & Core Web Vitals”, PL „Deploy Quality Lab – Test szybkości strony z wielu prób, Core Web Vitals”
 - Kategoria: Narzędzia dla programistów (Developer Tools)
-- Języki: angielski, polski, niemiecki, francuski, hiszpański
+- Języki: angielski, polski, niemiecki, francuski, hiszpański, portugalski, włoski, japoński, turecki
 - Strona: https://ion301.com/en/tools/deploy-quality-lab/ (PL: https://ion301.com/pl/narzedzia/deploy-quality-lab/)
 - Pomoc: https://ion301.com/en/tools/deploy-quality-lab/help/ (PL: https://ion301.com/pl/narzedzia/deploy-quality-lab/help/)
 - Polityka prywatności: https://github.com/nocnystroz/deploy-quality-lab/blob/main/PRIVACY.md
@@ -189,6 +189,58 @@ Deploy Quality Lab compara tu sitio antes y después de un despliegue: velocidad
 
 ℹ️ Durante una prueba, Chrome muestra un aviso de depuración. Es normal. Los resultados son mediciones de laboratorio desde tu equipo, no datos de usuarios reales.
 
+## Opis szczegółowy — PT
+🎯 CHEGA DE NOTAS NA SORTE. Um único teste é loteria. A extensão mede a página várias vezes, calcula a mediana, P75 ou P90 e mostra se a mudança é uma regressão real ou apenas ruído.
+
+Deploy Quality Lab compara o site antes e depois do deploy: velocidade, comportamento e SEO. Sem servidor, sem conta e sem programas extras.
+
+✔ Tempo de resposta, carregamento e Core Web Vitals
+✔ Várias execuções e URLs, limitação de CPU e rede, viewport móvel
+✔ Testes smoke: status HTTP, redirecionamentos, texto, seletores, erros de JavaScript e requisições
+✔ SEO: title, meta description, canonical, hreflang, robots e sitemap
+✔ Histórico, tendências, exportações e relatório Markdown
+
+🔒 Os resultados ficam no seu navegador. Durante o teste o Chrome mostra um aviso de depuração. São medições de laboratório, não dados de usuários reais.
+
+## Opis szczegółowy — IT
+🎯 BASTA PUNTEGGI A CASO. Un solo test è una lotteria. L’estensione misura la pagina molte volte, calcola mediana, P75 o P90 e dice se una differenza è una vera regressione o solo rumore.
+
+Deploy Quality Lab confronta il sito prima e dopo il deploy: velocità, comportamento e SEO. Senza server, senza account e senza programmi aggiuntivi.
+
+✔ Tempo di risposta, caricamento e Core Web Vitals
+✔ Più esecuzioni e URL, limitazione di CPU e rete, viewport mobile
+✔ Test smoke: stato HTTP, reindirizzamenti, testo, selettori, errori JavaScript e richieste
+✔ SEO: title, meta description, canonical, hreflang, robots e sitemap
+✔ Cronologia, andamenti, esportazioni e report Markdown
+
+🔒 I risultati restano nel tuo browser. Durante il test Chrome mostra un avviso di debug. Sono misure di laboratorio, non dati di utenti reali.
+
+## Opis szczegółowy — JA
+🎯 運まかせのスコアはもう終わり。1 回のテストはくじ引きです。この拡張機能はページを何度も測定し、中央値・P75・P90 を算出して、差が本当の性能低下かただの誤差かを示します。
+
+Deploy Quality Lab はデプロイの前後でサイトの速度、動作、SEO を比較します。サーバー、アカウント、追加ソフトは不要です。
+
+✔ サーバー応答時間、読み込み時間、Core Web Vitals
+✔ 複数回の実行と複数 URL、CPU と回線の制限、モバイル表示
+✔ スモークテスト: HTTP ステータス、リダイレクト、テキスト、セレクター、JavaScript エラー、失敗したリクエスト
+✔ SEO: title、meta description、canonical、hreflang、robots、サイトマップ
+✔ 履歴、推移、各種書き出し、Markdown レポート
+
+🔒 結果はお使いのブラウザー内に保存されます。テスト中は Chrome がデバッグ中の通知を表示します。結果はラボ測定であり、実ユーザーのデータではありません。
+
+## Opis szczegółowy — TR
+🎯 ŞANSA KALMIŞ PUANLARA SON. Tek bir test piyangodur. Uzantı sayfanızı defalarca ölçer, medyanı, P75 veya P90 değerini alır ve farkın gerçek bir gerileme mi yoksa gürültü mü olduğunu söyler.
+
+Deploy Quality Lab sitenizi dağıtımdan önce ve sonra karşılaştırır: hız, davranış ve SEO. Sunucu, hesap veya ek yazılım gerekmez.
+
+✔ Sunucu yanıt süresi, yükleme süresi ve Core Web Vitals
+✔ Birden çok çalıştırma ve URL, CPU ve ağ kısıtlaması, mobil görünüm
+✔ Smoke testleri: HTTP durumu, yönlendirmeler, metin, seçiciler, JavaScript hataları ve istekler
+✔ SEO: title, meta description, canonical, hreflang, robots ve sitemap
+✔ Geçmiş, eğilimler, dışa aktarma ve Markdown raporu
+
+🔒 Sonuçlar tarayıcınızda kalır. Test sırasında Chrome hata ayıklama bildirimi gösterir. Sonuçlar laboratuvar ölçümüdür, gerçek kullanıcı verisi değildir.
+
 ## Prywatność (zakładka „Privacy practices”) — pola formularza
 
 Uwaga: poniższe uprawnienia muszą się zgadzać z tym, co pokazuje formularz. Ta wtyczka **nie ma** `activeTab` ani `contextMenus` — jeśli są na liście, to formularz innej wtyczki albo wgrana zła paczka.
@@ -279,8 +331,8 @@ Konto nie jest potrzebne. Otwórz panel boczny, zaakceptuj informację, wpisz ht
 - opłata rejestracyjna konta, jeśli jeszcze nieopłacona
 
 ## Przed wysłaniem
-- [x] opis i nazwa w `_locales` (EN domyślny, PL, DE, FR, ES)
+- [x] opis i nazwa w `_locales` (EN domyślny, PL, DE, FR, ES, PT, IT, JA, TR)
 - [x] ikony 16/32/48/128
 - [x] film, grafiki, kafle
 - [ ] test w zwykłym Chrome z prawdziwym panelem bocznym
-- [x] paczka: `release/deploy-quality-lab-0.1.0.79.zip`
+- [x] paczka: `release/deploy-quality-lab-0.1.0.80.zip`

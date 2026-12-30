@@ -190,7 +190,7 @@ async function actions(
       if (!found) await sleep(100);
     }
     if (!found && !step.optional)
-      failures.push(tr(lang, { en: `Required click not found: ${step.selector}`, pl: `Nie znaleziono wymaganego elementu do kliknięcia: ${step.selector}`, de: `Erforderliches Klickziel nicht gefunden: ${step.selector}`, fr: `Élément à cliquer introuvable : ${step.selector}`, es: `No se encontró el elemento obligatorio para hacer clic: ${step.selector}` }));
+      failures.push(tr(lang, { en: `Required click not found: ${step.selector}`, pl: `Nie znaleziono wymaganego elementu do kliknięcia: ${step.selector}`, de: `Erforderliches Klickziel nicht gefunden: ${step.selector}`, fr: `Élément à cliquer introuvable : ${step.selector}`, es: `No se encontró el elemento obligatorio para hacer clic: ${step.selector}`, pt: `Elemento obrigatório para clicar não encontrado: ${step.selector}`, ja: `必須のクリック対象が見つかりません: ${step.selector}`, it: `Elemento da cliccare obbligatorio non trovato: ${step.selector}`, tr: `Tıklanması gereken öğe bulunamadı: ${step.selector}` }));
     if (found) {
       await sleep(500);
       const after = await snapshot(tabId);
@@ -452,9 +452,9 @@ export async function runSmokeCase(
       ...errorFailures(found, item, lang),
     );
     if (item.expectedText && !data[0]?.result?.text.includes(item.expectedText))
-      failures.push(tr(lang, { en: `Text not found: ${item.expectedText}`, pl: `Nie znaleziono tekstu: ${item.expectedText}`, de: `Text nicht gefunden: ${item.expectedText}`, fr: `Texte introuvable : ${item.expectedText}`, es: `Texto no encontrado: ${item.expectedText}` }));
+      failures.push(tr(lang, { en: `Text not found: ${item.expectedText}`, pl: `Nie znaleziono tekstu: ${item.expectedText}`, de: `Text nicht gefunden: ${item.expectedText}`, fr: `Texte introuvable : ${item.expectedText}`, es: `Texto no encontrado: ${item.expectedText}`, pt: `Texto não encontrado: ${item.expectedText}`, ja: `テキストが見つかりません: ${item.expectedText}`, it: `Testo non trovato: ${item.expectedText}`, tr: `Metin bulunamadı: ${item.expectedText}` }));
     if (item.expectedSelector && !data[0]?.result?.selectorFound)
-      failures.push(tr(lang, { en: `Selector not found: ${item.expectedSelector}`, pl: `Nie znaleziono selektora: ${item.expectedSelector}`, de: `Selektor nicht gefunden: ${item.expectedSelector}`, fr: `Sélecteur introuvable : ${item.expectedSelector}`, es: `Selector no encontrado: ${item.expectedSelector}` }));
+      failures.push(tr(lang, { en: `Selector not found: ${item.expectedSelector}`, pl: `Nie znaleziono selektora: ${item.expectedSelector}`, de: `Selektor nicht gefunden: ${item.expectedSelector}`, fr: `Sélecteur introuvable : ${item.expectedSelector}`, es: `Selector no encontrado: ${item.expectedSelector}`, pt: `Seletor não encontrado: ${item.expectedSelector}`, ja: `セレクターが見つかりません: ${item.expectedSelector}`, it: `Selettore non trovato: ${item.expectedSelector}`, tr: `Seçici bulunamadı: ${item.expectedSelector}` }));
     const page = data[0]?.result;
     if (item.seoChecks?.includes("hreflangReciprocal") && page)
       page.seo.hreflangReciprocal = await hreflangsAreReciprocal(
@@ -464,24 +464,24 @@ export async function runSmokeCase(
       );
     for (const result of page?.textCheckResults ?? []) {
       const label = result.name || result.id;
-      const prefix = tr(lang, { en: `Text check ${label}`, pl: `Test tekstu ${label}`, de: `Textprüfung ${label}`, fr: `Contrôle de texte ${label}`, es: `Comprobación de texto ${label}` });
+      const prefix = tr(lang, { en: `Text check ${label}`, pl: `Test tekstu ${label}`, de: `Textprüfung ${label}`, fr: `Contrôle de texte ${label}`, es: `Comprobación de texto ${label}`, pt: `Verificação de texto ${label}`, ja: `テキストチェック ${label}`, it: `Controllo testo ${label}`, tr: `Metin denetimi ${label}` });
       if (result.error || !result.found)
         failures.push(
-          `${prefix}: ${tr(lang, { en: "no value found", pl: "nie znaleziono wartości", de: "kein Wert gefunden", fr: "aucune valeur trouvée", es: "no se encontró ningún valor" })}${result.error ? ` (${result.error})` : ""}.`,
+          `${prefix}: ${tr(lang, { en: "no value found", pl: "nie znaleziono wartości", de: "kein Wert gefunden", fr: "aucune valeur trouvée", es: "no se encontró ningún valor", pt: "nenhum valor encontrado", ja: "値が見つかりません", it: "nessun valore trovato", tr: "değer bulunamadı" })}${result.error ? ` (${result.error})` : ""}.`,
         );
       else if (
         result.minLength !== undefined &&
         result.length < result.minLength
       )
         failures.push(
-          `${prefix}: ${counted(result.length, "character", lang)}, ${tr(lang, { en: "minimum is", pl: "minimum to", de: "Minimum ist", fr: "le minimum est", es: "el mínimo es" })} ${result.minLength}.`,
+          `${prefix}: ${counted(result.length, "character", lang)}, ${tr(lang, { en: "minimum is", pl: "minimum to", de: "Minimum ist", fr: "le minimum est", es: "el mínimo es", pt: "o mínimo é", ja: "最小値は", it: "il minimo è", tr: "en az" })} ${result.minLength}.`,
         );
       else if (
         result.maxLength !== undefined &&
         result.length > result.maxLength
       )
         failures.push(
-          `${prefix}: ${counted(result.length, "character", lang)}, ${tr(lang, { en: "maximum is", pl: "maksimum to", de: "Maximum ist", fr: "le maximum est", es: "el máximo es" })} ${result.maxLength}.`,
+          `${prefix}: ${counted(result.length, "character", lang)}, ${tr(lang, { en: "maximum is", pl: "maksimum to", de: "Maximum ist", fr: "le maximum est", es: "el máximo es", pt: "o máximo é", ja: "最大値は", it: "il massimo è", tr: "en fazla" })} ${result.maxLength}.`,
         );
     }
     const headerDirectives = item.seoChecks?.includes("indexable") ? xRobotsTagDirectives(found.main.headers) : [];
@@ -540,7 +540,7 @@ export async function runSmokeCase(
       url,
       status: "failed",
       durationMs: performance.now() - started,
-      failures: [String(error).includes("Timeout: ") ? `${tr(lang, { en: "Timeout", pl: "Przekroczono limit czasu", de: "Zeitüberschreitung", fr: "Délai dépassé", es: "Tiempo agotado" })}: ${String(error).split("Timeout: ")[1]}` : String(error)],
+      failures: [String(error).includes("Timeout: ") ? `${tr(lang, { en: "Timeout", pl: "Przekroczono limit czasu", de: "Zeitüberschreitung", fr: "Délai dépassé", es: "Tiempo agotado", pt: "Tempo esgotado", ja: "タイムアウト", it: "Tempo scaduto", tr: "Zaman aşımı" })}: ${String(error).split("Timeout: ")[1]}` : String(error)],
     };
   } finally {
     chrome.debugger.onEvent.removeListener(listener);

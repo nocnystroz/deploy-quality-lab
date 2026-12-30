@@ -42,8 +42,12 @@ export function diffLines(diff: SmokeDiff, lang: Language): string[] {
     de: ["Neue Fehler", "Behoben", "Weiterhin fehlerhaft", "Aus anderem Grund fehlerhaft"],
     fr: ["Nouveaux échecs", "Corrigés", "Toujours en échec", "En échec pour une autre raison"],
     es: ["Fallos nuevos", "Corregidos", "Siguen fallando", "Fallan por otro motivo"],
+  pt: ["Novas falhas", "Corrigidos", "Ainda com falha", "Falhando por outro motivo"],
+  ja: ["新しいエラー", "修正済み", "引き続き失敗", "別の理由で失敗"],
+  it: ["Nuovi errori", "Risolti", "Ancora in errore", "In errore per un altro motivo"],
+  tr: ["Yeni hatalar", "Düzeltilenler", "Hâlâ başarısız", "Farklı nedenle başarısız"],
   });
   const lines = [diff.newFailures, diff.fixed, diff.stillFailing, diff.changed]
     .flatMap((names, i) => (names.length ? [`${labels[i]}: ${names.join(", ")}`] : []));
-  return lines.length ? lines : [tr(lang, { en: "No changes — no failures.", pl: "Bez zmian — brak błędów.", de: "Keine Änderungen – keine Fehler.", fr: "Aucun changement — aucun échec.", es: "Sin cambios: no hay fallos." })];
+  return lines.length ? lines : [tr(lang, { en: "No changes — no failures.", pl: "Bez zmian — brak błędów.", de: "Keine Änderungen – keine Fehler.", fr: "Aucun changement — aucun échec.", es: "Sin cambios: no hay fallos.", pt: "Sem alterações — nenhuma falha.", ja: "変化なし。エラーはありません。", it: "Nessuna modifica: nessun errore.", tr: "Değişiklik yok — hata yok." })];
 }

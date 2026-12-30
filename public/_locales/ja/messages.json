@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Deploy Quality Lab – サイト速度テストとCore Web Vitals"
+  },
+  "appDescription": {
+    "message": "一度きりのスコアではなく、複数回の測定（中央値・P75）、Core Web Vitals、スモークとSEOチェックでデプロイ前後を比較。"
+  }
+}

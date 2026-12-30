@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Deploy Quality Lab – Teste de velocidade e Core Web Vitals"
+  },
+  "appDescription": {
+    "message": "Não é uma nota única: várias medições (mediana, P75), Core Web Vitals, smoke e SEO, antes e depois do deploy."
+  }
+}

@@ -87,12 +87,12 @@ export function medianRun(runs: TestRun[]): TestRun | undefined {
 }
 
 export function thresholdFailures(summary: Metrics | undefined, thresholds: Thresholds, reference?: Pick<Series, 'summary' | 'runs'>, lang: Language = 'en', runs: TestRun[] = []): string[] {
-  if (!summary) return [tr(lang, { en: 'No successful measurements.', pl: 'Brak udanych pomiarów.', de: 'Keine erfolgreichen Messungen.', fr: 'Aucune mesure réussie.', es: 'No hay mediciones correctas.' })];
+  if (!summary) return [tr(lang, { en: 'No successful measurements.', pl: 'Brak udanych pomiarów.', de: 'Keine erfolgreichen Messungen.', fr: 'Aucune mesure réussie.', es: 'No hay mediciones correctas.', pt: "Nenhuma medição bem-sucedida.", ja: "成功した測定がありません。", it: "Nessuna misurazione riuscita.", tr: "Başarılı ölçüm yok." })];
   const failures: string[] = [];
-  const checks: [keyof Thresholds, keyof Metrics, string][] = [['totalMs', 'totalMs', tr(lang, { en: 'Total time', pl: 'Całkowity czas', de: 'Gesamtzeit', fr: 'Temps total', es: 'Tiempo total' })], ['ttfbMs', 'ttfbMs', 'TTFB'], ['lcpMs', 'lcpMs', 'LCP']];
+  const checks: [keyof Thresholds, keyof Metrics, string][] = [['totalMs', 'totalMs', tr(lang, { en: 'Total time', pl: 'Całkowity czas', de: 'Gesamtzeit', fr: 'Temps total', es: 'Tiempo total', pt: "Tempo total", ja: "合計時間", it: "Tempo totale", tr: "Toplam süre" })], ['ttfbMs', 'ttfbMs', 'TTFB'], ['lcpMs', 'lcpMs', 'LCP']];
   for (const [limitKey, metricKey, label] of checks) {
     const limit = thresholds[limitKey]; const value = summary[metricKey];
-    if (typeof limit === 'number' && typeof value === 'number' && value > limit) failures.push(`${label}: ${value} ms > ${tr(lang, { en: 'limit', pl: 'próg', de: 'Grenzwert', fr: 'limite', es: 'límite' })} ${limit} ms`);
+    if (typeof limit === 'number' && typeof value === 'number' && value > limit) failures.push(`${label}: ${value} ms > ${tr(lang, { en: 'limit', pl: 'próg', de: 'Grenzwert', fr: 'limite', es: 'límite', pt: "limite", ja: "上限", it: "limite", tr: "sınır" })} ${limit} ms`);
   }
   if (thresholds.regressionPercent !== undefined && reference?.summary?.totalMs) {
     // Both conditions must hold: over the percentage limit and outside the noise band used for table colours.
@@ -100,7 +100,7 @@ export function thresholdFailures(summary: Metrics | undefined, thresholds: Thre
     const regression = ((summary.totalMs - before) / before) * 100;
     const tolerance = noiseTolerance('totalMs', metricSamples(reference.runs, 'totalMs'), metricSamples(runs, 'totalMs'), before);
     if (regression > thresholds.regressionPercent && comparisonTone(summary.totalMs, before, tolerance) === 'worse')
-      failures.push(`${tr(lang, { en: 'Regression', pl: 'Regresja', de: 'Regression', fr: 'Régression', es: 'Regresión' })}: +${regression.toFixed(1)}% > ${tr(lang, { en: 'limit', pl: 'próg', de: 'Grenzwert', fr: 'limite', es: 'límite' })} +${thresholds.regressionPercent}%, ${tr(lang, { en: 'above noise', pl: 'powyżej szumu', de: 'über dem Rauschen', fr: 'au-dessus du bruit', es: 'por encima del ruido' })} ±${Math.round(tolerance)} ms`);
+      failures.push(`${tr(lang, { en: 'Regression', pl: 'Regresja', de: 'Regression', fr: 'Régression', es: 'Regresión', pt: "Regressão", ja: "性能低下", it: "Regressione", tr: "Gerileme" })}: +${regression.toFixed(1)}% > ${tr(lang, { en: 'limit', pl: 'próg', de: 'Grenzwert', fr: 'limite', es: 'límite', pt: "limite", ja: "上限", it: "limite", tr: "sınır" })} +${thresholds.regressionPercent}%, ${tr(lang, { en: 'above noise', pl: 'powyżej szumu', de: 'über dem Rauschen', fr: 'au-dessus du bruit', es: 'por encima del ruido', pt: "acima do ruído", ja: "誤差超え", it: "oltre il rumore", tr: "gürültünün üzerinde" })} ±${Math.round(tolerance)} ms`);
   }
   return failures;
 }

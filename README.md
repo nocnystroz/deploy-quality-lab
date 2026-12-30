@@ -24,7 +24,7 @@
 - **Ticket report** — verdict, deltas and test conditions copied as Markdown.
 - **History and export** — filter, compare and export series to CSV, XLSX, HTML with charts and PDF; configurable retention.
 - **Rating prompt** — a small dismissible bar after a successful export or copy, only after 7 days and 5 days of use.
-- **UI in English, Polish, German, French and Spanish.** Follows the browser language (English for any other); you can switch it in the panel.
+- **UI in English, Polish, German, French, Spanish, Portuguese, Italian, Japanese and Turkish.** Follows the browser language (English for any other); you can switch it in the panel.
 
 ### Screenshots
 
@@ -90,7 +90,7 @@ No login automation — never put passwords or production data in suites. Measur
 - **Raport do ticketu** — werdykt, delty i warunki testu kopiowane jako Markdown.
 - **Historia i eksport** — filtrowanie, porównywanie i eksport serii do CSV, XLSX, HTML z wykresami i PDF; konfigurowalna retencja.
 - **Prośba o ocenę** — mały pasek do zamknięcia po udanym eksporcie lub kopiowaniu, dopiero po 7 dniach i 5 dniach używania.
-- **Interfejs po polsku, angielsku, niemiecku, francusku i hiszpańsku.** Domyślnie zgodny z językiem przeglądarki (dla pozostałych angielski); można go zmienić w panelu.
+- **Interfejs po polsku, angielsku, niemiecku, francusku, hiszpańsku, portugalsku, włosku, japońsku i turecku.** Domyślnie zgodny z językiem przeglądarki (dla pozostałych angielski); można go zmienić w panelu.
 
 ### Zrzuty ekranu
 

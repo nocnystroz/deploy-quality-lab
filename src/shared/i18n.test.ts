@@ -5,8 +5,8 @@ import { counted } from './plural';
 
 describe('languages', () => {
   it('follows the browser and falls back to English', () => {
-    expect(['pl', 'pl-PL', 'de-AT', 'fr', 'es-419', 'en-GB', 'it', 'ja'].map(detectLanguage))
-      .toEqual(['pl', 'pl', 'de', 'fr', 'es', 'en', 'en', 'en']);
+    expect(['pl', 'pl-PL', 'de-AT', 'fr', 'es-419', 'en-GB', 'pt-BR', 'it', 'ja', 'tr-TR', 'ko'].map(detectLanguage))
+      .toEqual(['pl', 'pl', 'de', 'fr', 'es', 'en', 'pt', 'it', 'ja', 'tr', 'en']);
   });
 
   it('translates every panel text in every language', () => {

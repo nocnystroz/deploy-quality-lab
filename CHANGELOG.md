@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0.80 — 2026-12-30
+
+- Nowe języki: portugalski, włoski, japoński i turecki.
+
 ## 0.1.0.79 — 2026-12-30
 
 - Nowe języki: niemiecki, francuski i hiszpański (panel, podpowiedzi, komunikaty, raporty, nazwa i opis w sklepie).

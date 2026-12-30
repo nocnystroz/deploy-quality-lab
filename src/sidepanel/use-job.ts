@@ -37,5 +37,5 @@ export const startJob = (request: JobRequest) =>
 export const stopJob = () => chrome.runtime.sendMessage({ type: "job-stop" });
 export const jobError = (error: string | undefined, lang: Language) =>
   error === "busy"
-    ? tr(lang, { en: "Another test is running — wait or stop it.", pl: "Trwa inny test — poczekaj lub go zatrzymaj.", de: "Ein anderer Test läuft – warte oder stoppe ihn.", fr: "Un autre test est en cours — patientez ou arrêtez-le.", es: "Hay otra prueba en curso: espera o detenla." })
+    ? tr(lang, { en: "Another test is running — wait or stop it.", pl: "Trwa inny test — poczekaj lub go zatrzymaj.", de: "Ein anderer Test läuft – warte oder stoppe ihn.", fr: "Un autre test est en cours — patientez ou arrêtez-le.", es: "Hay otra prueba en curso: espera o detenla.", pt: "Outro teste está em andamento — aguarde ou interrompa-o.", ja: "別のテストを実行中です。待つか停止してください。", it: "È in corso un altro test: attendi o fermalo.", tr: "Başka bir test çalışıyor — bekleyin veya durdurun." })
     : (error ?? "Error");
