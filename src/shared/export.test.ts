@@ -3,6 +3,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { historyChartsHtml, historyCsv, historyPdf, historyXlsx, reportHtml } from './export';
 import { isPartialSeries } from './statistics';
 import type { Series } from './types';
+import pdfFont from '../../assets/fonts/MPLUS1p-Regular.ttf?inline';
 
 const series: Series[] = [{ id: 'one', profileId: 'p', profileName: 'Profile', profileSnapshot: { urls: ['https://example.com'], runs: 1, engine: 'fetch' } as Series['profileSnapshot'], kind: 'before', label: 'Before', createdAt: '2026-01-01T00:00:00.000Z', runs: [{ id: 'run', url: 'https://example.com', index: 1, startedAt: '', durationMs: 100, metrics: { totalMs: 100, ttfbMs: 20 } }], aggregate: 'median', summary: { totalMs: 100, ttfbMs: 20 }, thresholdFailures: [] }];
 
@@ -58,7 +59,8 @@ describe('history exports', () => {
   });
 
   it('generates a PDF array buffer locally', async () => {
-    const output = await historyPdf(series, ['totalMs']);
+    const font = () => fetch(pdfFont).then(response => response.arrayBuffer());
+    const output = await historyPdf([{ ...series[0], label: 'zażółć ığş 変更前' }], ['totalMs'], font);
     expect(output).toBeInstanceOf(ArrayBuffer);
     expect(new Uint8Array(output).slice(0, 4)).toEqual(new Uint8Array([37, 80, 68, 70]));
   });

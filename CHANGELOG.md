@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0.81 — 2026-12-30
+
+- Eksport PDF osadza czcionkę M PLUS 1p (OFL), więc polskie, tureckie i japońskie znaki w nazwach serii są czytelne.
+- Eksport PDF: wszystkie słupki porównania mają ten sam kolor.
+
 ## 0.1.0.80 — 2026-12-30
 
 - Nowe języki: portugalski, włoski, japoński i turecki.

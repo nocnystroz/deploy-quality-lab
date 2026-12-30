@@ -1,4 +1,5 @@
 import { tr, type Language } from './i18n';
+import pdfFontUrl from '../../assets/fonts/MPLUS1p-Regular.ttf?url';
 import { reportFailure, reportSuccess } from './review-prompt';
 import type { Artifact, Series } from './types';
 import { strToU8, zipSync } from 'fflate';
@@ -46,9 +47,22 @@ const chartMode = (series: Series[]): ChartMode => series.length <= 2 || new Set
 const chartLabel = (item: Series, index: number) => `${item.label || `#${index + 1}`}`;
 const numericValues = (series: Series[], metric: HistoryMetric) => series.flatMap((item, index) => typeof item.summary?.[metric] === 'number' ? [{ item, index, value: item.summary[metric] as number }] : []);
 
+/** The built-in PDF fonts lack Polish, Turkish and Japanese letters, so a bundled font is embedded. */
+const loadPdfFont = () => fetch(pdfFontUrl).then(response => {
+  if (!response.ok) throw new Error(`PDF font: HTTP ${response.status}`);
+  return response.arrayBuffer();
+});
+const base64 = (data: ArrayBuffer) => {
+  const bytes = new Uint8Array(data);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+};
+
 /** Compact local PDF. A comparison uses bars; 3+ historical series use a chronological trend. */
-export async function historyPdf(series: Series[], metrics: HistoryMetric[]): Promise<ArrayBuffer> {
+export async function historyPdf(series: Series[], metrics: HistoryMetric[], loadFont = loadPdfFont): Promise<ArrayBuffer> {
   const ordered = orderedHistory(series); const mode = chartMode(ordered); const { jsPDF } = await import('jspdf'); const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+  pdf.addFileToVFS('MPLUS1p.ttf', base64(await loadFont())); pdf.addFont('MPLUS1p.ttf', 'MPLUS1p', 'normal'); pdf.setFont('MPLUS1p');
   pdf.setFontSize(16); pdf.text('Deploy Quality Lab — history', 40, 42); pdf.setFontSize(9); pdf.text(`Generated locally · ${ordered.length} series · ${mode === 'comparison' ? 'comparison bars' : 'chronological trend'}`, 40, 58);
   let y = 84;
   for (const metric of metrics) {
@@ -57,7 +71,7 @@ export async function historyPdf(series: Series[], metrics: HistoryMetric[]): Pr
     const max = Math.max(...values.map(item => item.value), 1); pdf.setFontSize(11); pdf.text(metric, 40, y); y += 12; pdf.setDrawColor(203, 213, 225); pdf.line(x, y + height, x + width, y + height);
     if (mode === 'comparison') {
       const slot = width / values.length; const barWidth = Math.min(110, slot * 0.58); pdf.setFillColor(25, 118, 210);
-      values.forEach(({ item, index, value }) => { const barHeight = value / max * height; const barX = x + index * slot + (slot - barWidth) / 2; pdf.rect(barX, y + height - barHeight, barWidth, barHeight, 'F'); pdf.setFontSize(8); pdf.setTextColor(52, 73, 94); pdf.text(String(Math.round(value)), barX + barWidth / 2, y + height - barHeight - 4, { align: 'center' }); pdf.text(chartLabel(item, index), barX + barWidth / 2, y + height + 12, { align: 'center', maxWidth: slot - 4 }); });
+      values.forEach(({ item, index, value }) => { const barHeight = value / max * height; const barX = x + index * slot + (slot - barWidth) / 2; pdf.setFillColor(25, 118, 210); pdf.rect(barX, y + height - barHeight, barWidth, barHeight, 'F'); pdf.setFontSize(8); pdf.setTextColor(52, 73, 94); pdf.text(String(Math.round(value)), barX + barWidth / 2, y + height - barHeight - 4, { align: 'center' }); pdf.text(chartLabel(item, index), barX + barWidth / 2, y + height + 12, { align: 'center', maxWidth: slot - 4 }); });
     } else {
       pdf.setDrawColor(25, 118, 210); pdf.setLineWidth(1.5); values.forEach(({ item, index, value }, pointIndex) => { const px = values.length === 1 ? x + width / 2 : x + pointIndex * width / (values.length - 1); const py = y + height - value / max * height; if (pointIndex) { const previous = values[pointIndex - 1]; const previousX = x + (pointIndex - 1) * width / (values.length - 1); const previousY = y + height - previous.value / max * height; pdf.line(previousX, previousY, px, py); } pdf.setFillColor(25, 118, 210); pdf.circle(px, py, 2, 'F'); pdf.setFontSize(7); pdf.setTextColor(52, 73, 94); pdf.text(chartLabel(item, index), px, y + height + 12, { align: 'center', maxWidth: 58 }); });
     }

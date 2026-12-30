@@ -335,4 +335,4 @@ Konto nie jest potrzebne. Otwórz panel boczny, zaakceptuj informację, wpisz ht
 - [x] ikony 16/32/48/128
 - [x] film, grafiki, kafle
 - [ ] test w zwykłym Chrome z prawdziwym panelem bocznym
-- [x] paczka: `release/deploy-quality-lab-0.1.0.80.zip`
+- [x] paczka: `release/deploy-quality-lab-0.1.0.81.zip`
